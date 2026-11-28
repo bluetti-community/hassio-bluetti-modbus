@@ -767,6 +767,11 @@
       "system_switch": {
         "name": "Pagrindinis jungiklis"
       }
+    },
+    "update": {
+      "iot_firmware": {
+        "name": "IoT versija"
+      }
     }
   },
   "exceptions": {

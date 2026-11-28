@@ -244,6 +244,7 @@ The exact set depends on your model.
 - **S Meter:** voltage, current, active, reactive and apparent power and power factor per phase, plus totals and averages.
 - **Switches, selects and numbers:** AC Output, System ON/OFF, DC Output, Grid Charging, Grid Feed-in, AC ECO, AC Power Lifting, Charging Mode, Working Mode, Min Discharge Limit and Max Charge Limit (5-100 % on a Balco 260, a Balco 500 and an EP2000), on the models listed in [Supported devices](#supported-devices).
 - **Binary sensors:** Online (S Meter); BLUETTI cloud connection and Internet reachable (Balco 260).
+- **Firmware update:** on a Balco 260 and a Balco 500, the installed IoT firmware and whether BLUETTI offers a newer one, read from the unit's web page. Install it from the BLUETTI app. ARM, DSP and BMS updates are not shown.
 
 > [!CAUTION]
 > Don't switch the AC output off and on again within a few seconds, by hand or from an automation. On a Balco 260, off and on 13 seconds apart under load was followed by an inverter fault that switched the output off. No safe minimum interval is known.
