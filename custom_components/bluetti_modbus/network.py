@@ -1,4 +1,4 @@
-"""The device's network status, read from its own web page."""
+"""The device's network status and IoT firmware, read from its own web page."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ NETWORK_STATUS_SCAN_INTERVAL = timedelta(minutes=5)
 
 
 class NetworkStatusCoordinator(DataUpdateCoordinator[NetworkStatus]):
-    """Reads the Wi-Fi signal and the cloud link every few minutes.
+    """Reads the Wi-Fi signal, the cloud link and the IoT firmware every few minutes.
 
     Apart from the Modbus polling: a failed read leaves the values unknown
     and never touches the readings.
@@ -50,7 +50,7 @@ class NetworkStatusCoordinator(DataUpdateCoordinator[NetworkStatus]):
                 self._unanswered = True
                 self.logger.info(
                     "The device's web page does not answer the network status (%s): "
-                    "the Wi-Fi signal and the cloud connection are unknown until it does",
+                    "the Wi-Fi signal, the cloud connection and the IoT firmware are unknown until it does",
                     status.failure,
                 )
         elif self._unanswered:

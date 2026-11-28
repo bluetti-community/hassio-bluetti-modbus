@@ -767,6 +767,11 @@
       "system_switch": {
         "name": "Hauptschalter"
       }
+    },
+    "update": {
+      "iot_firmware": {
+        "name": "IoT-Version"
+      }
     }
   },
   "exceptions": {

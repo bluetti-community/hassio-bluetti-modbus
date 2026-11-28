@@ -3,7 +3,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass
-from homeassistant.const import EntityCategory
+from homeassistant.components.update import UpdateDeviceClass, UpdateEntityFeature
+from homeassistant.const import STATE_OFF, STATE_ON, EntityCategory
 
 from custom_components.bluetti_modbus import async_setup_entry, async_unload_entry
 from custom_components.bluetti_modbus.binary_sensor import (
@@ -21,7 +22,13 @@ from custom_components.bluetti_modbus.network import (
 )
 from custom_components.bluetti_modbus.sensor import BluettiWifiSignalSensor
 from custom_components.bluetti_modbus.sensor import async_setup_entry as sensor_setup
-from custom_components.bluetti_modbus.web_page import NO_NETWORK_STATUS, NetworkStatus
+from custom_components.bluetti_modbus.update import BluettiFirmwareUpdate
+from custom_components.bluetti_modbus.update import async_setup_entry as update_setup
+from custom_components.bluetti_modbus.web_page import (
+    NO_NETWORK_STATUS,
+    FirmwareVersion,
+    NetworkStatus,
+)
 
 
 def _network(data):
@@ -119,6 +126,47 @@ class TestEntities(unittest.TestCase):
                 self.assertEqual(cloud.extra_state_attributes, {"cloud_enabled": None})
 
 
+class TestFirmwareUpdate(unittest.TestCase):
+    def _update(self, firmware):
+        status = NetworkStatus(-75, True, True, firmware=firmware)
+        return BluettiFirmwareUpdate(_network(status), {}, "uid")
+
+    def test_on_while_bluetti_offers_a_newer_iot_firmware(self):
+        update = self._update(FirmwareVersion("50012.01.21", "50012.01.22"))
+
+        self.assertEqual(update.installed_version, "50012.01.21")
+        self.assertEqual(update.latest_version, "50012.01.22")
+        self.assertEqual(update.state, STATE_ON)
+
+    def test_off_once_it_is_installed(self):
+        update = self._update(FirmwareVersion("50012.01.22", "50012.01.22"))
+
+        self.assertEqual(update.state, STATE_OFF)
+
+    def test_a_read_only_diagnostic_firmware_entity(self):
+        update = self._update(None)
+
+        self.assertEqual(update.supported_features, UpdateEntityFeature(0))
+        self.assertEqual(update.device_class, UpdateDeviceClass.FIRMWARE)
+        self.assertEqual(update.entity_category, EntityCategory.DIAGNOSTIC)
+        self.assertEqual(update.translation_key, "iot_firmware")
+        self.assertEqual(update.unique_id, "uid")
+
+    def test_unknown_while_the_page_does_not_say(self):
+        for data in (None, NO_NETWORK_STATUS, NetworkStatus(-75, True, True)):
+            with self.subTest(data=data):
+                update = BluettiFirmwareUpdate(_network(data), {}, "u")
+                self.assertIsNone(update.installed_version)
+                self.assertIsNone(update.latest_version)
+                self.assertIsNone(update.state)
+
+    def test_unknown_when_no_newer_firmware_is_listed(self):
+        update = self._update(FirmwareVersion("50012.01.22", None))
+
+        self.assertEqual(update.installed_version, "50012.01.22")
+        self.assertIsNone(update.state)
+
+
 def _entry(dev_type="balco260"):
     entry = MagicMock(entry_id="entry1")
     entry.data = {"address": "10.2.1.128", "port": 502, "name": "n", "type": dev_type}
@@ -156,6 +204,27 @@ class TestPlatforms(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(len(cloud), expected)
                 flags = [e for e in added if isinstance(e, BluettiNetworkBinarySensor)]
                 self.assertEqual(len(flags), expected * len(NETWORK_FLAGS))
+
+
+    async def test_the_update_platform_adds_the_firmware_entity_when_read(self):
+        for network, expected in ((_network(None), 1), (None, 0)):
+            with self.subTest(network=network):
+                entry = _entry()
+                entry.runtime_data = self._coordinator(network)
+                added = []
+                await update_setup(MagicMock(), entry, added.extend)
+                self.assertEqual(
+                    len([e for e in added if isinstance(e, BluettiFirmwareUpdate)]), expected
+                )
+
+    async def test_the_update_platform_needs_the_coordinator(self):
+        entry = _entry()
+        entry.runtime_data = None
+        added = []
+        with self.assertLogs("custom_components.bluetti_modbus.update", "ERROR"):
+            await update_setup(MagicMock(), entry, added.extend)
+
+        self.assertEqual(added, [])
 
 
 class TestSetupAndUnload(unittest.IsolatedAsyncioTestCase):

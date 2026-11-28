@@ -767,6 +767,11 @@
       "system_switch": {
         "name": "Interrupteur principal du système"
       }
+    },
+    "update": {
+      "iot_firmware": {
+        "name": "Version IoT"
+      }
     }
   },
   "exceptions": {

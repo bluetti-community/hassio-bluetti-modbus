@@ -767,6 +767,11 @@
       "system_switch": {
         "name": "Hoofdschakelaar"
       }
+    },
+    "update": {
+      "iot_firmware": {
+        "name": "IoT-versie"
+      }
     }
   },
   "exceptions": {

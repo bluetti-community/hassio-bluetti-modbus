@@ -767,6 +767,11 @@
       "system_switch": {
         "name": "System ON/OFF"
       }
+    },
+    "update": {
+      "iot_firmware": {
+        "name": "IoT Version"
+      }
     }
   },
   "exceptions": {

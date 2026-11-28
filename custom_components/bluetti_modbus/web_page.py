@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from dataclasses import dataclass
 from typing import Any, NamedTuple
 
 import aiohttp
@@ -47,6 +48,9 @@ from homeassistant.helpers import aiohttp_client
 _LOGGER = logging.getLogger(__name__)
 
 _TIMEOUT_SECONDS = 5
+# How long the version may still take once the network status is in: the
+# page may serve few clients, so the session is not held for the version.
+_VERSION_WAIT_SECONDS = 1
 
 # Device types whose web page is asked when a Modbus probe fails. The AC300
 # is asked as the rest of the AC family is (same IoT firmware, V9041.17);
@@ -124,6 +128,13 @@ async def _async_read_setting(ws: aiohttp.ClientWebSocketResponse) -> ModbusTcpS
     return ModbusTcpSetting(None, None)
 
 
+class FirmwareVersion(NamedTuple):
+    """The IoT firmware the device runs, and the newest one BLUETTI offers."""
+
+    installed: str
+    latest: str | None
+
+
 class NetworkStatus(NamedTuple):
     """The device's own network status; None where it was not learned."""
 
@@ -135,6 +146,7 @@ class NetworkStatus(NamedTuple):
     wan_reachable: bool | None = None
     # Why nothing was learned, for the log; None when the page answered.
     failure: str | None = None
+    firmware: FirmwareVersion | None = None
 
 
 NO_NETWORK_STATUS = NetworkStatus(None, None, None)
@@ -143,7 +155,7 @@ NO_NETWORK_STATUS = NetworkStatus(None, None, None)
 async def async_query_network_status(
     hass: HomeAssistant, host: str, port: int = 80
 ) -> NetworkStatus:
-    """Read the Wi-Fi signal and the cloud link from the web page. Never raises.
+    """Read the network status and the IoT firmware from the web page. Never raises.
 
     The page asks "getNetworkStatus" after its login and gets
     "networkStatusRsp", whose data carries rssi (dBm), mqtt_enabled and
@@ -152,20 +164,45 @@ async def async_query_network_status(
     and a Balco 500.
     Only those six are kept: the same answer holds the network's addresses
     and the access point's name.
+
+    "getVersion" is asked in the same session, after the login (a Balco 260
+    refuses it before): data.firmwares lists the IoT firmware's version and
+    newVersion, the newest one BLUETTI offers for it. Confirmed on a Balco
+    260 and a Balco 500, before and after an IoT update. A network status that came
+    without the version is kept, and the version is waited for only briefly
+    once the status is in.
     """
+    answers = _Answers()
+    failure: str | None = None
     try:
         session = aiohttp_client.async_get_clientsession(hass)
-        async with asyncio.timeout(_TIMEOUT_SECONDS):
+        async with asyncio.timeout(_TIMEOUT_SECONDS) as deadline:
             async with session.ws_connect(f"ws://{host}:{port}/ws") as ws:
-                return await _async_read_network_status(ws)
+                failure = await _async_read_network_status(ws, answers, deadline)
     except (TimeoutError, aiohttp.ClientError, ValueError, KeyError, TypeError) as err:
         # The error's type only: a message could quote the device's reply.
         failure = type(err).__name__
-    return NO_NETWORK_STATUS._replace(failure=failure)
+    if answers.status is None:
+        return NO_NETWORK_STATUS._replace(failure=failure or "no answer")
+    return answers.status._replace(firmware=answers.firmware)
 
 
-async def _async_read_network_status(ws: aiohttp.ClientWebSocketResponse) -> NetworkStatus:
-    """Log in, ask for the network status, keep the signal and the cloud link."""
+@dataclass
+class _Answers:
+    """What one session with the page learned, kept if it ends early."""
+
+    status: NetworkStatus | None = None
+    version_answered: bool = False
+    firmware: FirmwareVersion | None = None
+
+
+async def _async_read_network_status(
+    ws: aiohttp.ClientWebSocketResponse, answers: _Answers, deadline: asyncio.Timeout
+) -> str | None:
+    """Log in, ask for the network status and the version, keep what is needed.
+
+    Returns why nothing was learned when the login is refused.
+    """
     await ws.send_json({"type": "login", "data": {"username": "admin", "password": ""}})
     async for msg in ws:
         if msg.type != aiohttp.WSMsgType.TEXT:
@@ -175,15 +212,17 @@ async def _async_read_network_status(ws: aiohttp.ClientWebSocketResponse) -> Net
         if msg_type == "loginRsp":
             result = payload["result"]
             if result["errCode"] != 0:
-                return NO_NETWORK_STATUS._replace(failure="login refused")
-            request: dict[str, Any] = {"type": "getNetworkStatus", "data": {}}
-            if (token := result.get("token")) is not None:
-                request["token"] = token
-            await ws.send_json(request)
+                return "login refused"
+            token = result.get("token")
+            for request_type in ("getNetworkStatus", "getVersion"):
+                request: dict[str, Any] = {"type": request_type, "data": {}}
+                if token is not None:
+                    request["token"] = token
+                await ws.send_json(request)
         elif msg_type == "networkStatusRsp":
             data = payload.get("data") or {}
             rssi = data.get("rssi")
-            return NetworkStatus(
+            answers.status = NetworkStatus(
                 rssi if isinstance(rssi, int) and not isinstance(rssi, bool) else None,
                 _flag(data, "mqtt_enabled"),
                 _flag(data, "mqtt_connected"),
@@ -191,7 +230,47 @@ async def _async_read_network_status(ws: aiohttp.ClientWebSocketResponse) -> Net
                 _flag(data, "lan_reachable"),
                 _flag(data, "wan_reachable"),
             )
-    return NO_NETWORK_STATUS._replace(failure="no answer")
+            # Never later than the session's own deadline.
+            if (when := deadline.when()) is not None:
+                soon = asyncio.get_running_loop().time() + _VERSION_WAIT_SECONDS
+                deadline.reschedule(min(when, soon))
+        elif msg_type == "getVersionRsp":
+            answers.version_answered = True
+            answers.firmware = _firmware(payload.get("data"))
+        if answers.status is not None and answers.version_answered:
+            return None
+    return None
+
+
+def _firmware(data: Any) -> FirmwareVersion | None:
+    """The one firmware getVersionRsp lists, None when it lists another number.
+
+    One entry was seen, the IoT firmware, on both models; its "model" field
+    is not used, as it changed from the device's model to "IOT" across an
+    update. Other firmwares (ARM, DSP, BMS) update separately in the app and
+    were not listed.
+    """
+    firmwares = data.get("firmwares") if isinstance(data, dict) else None
+    if not isinstance(firmwares, list) or len(firmwares) != 1:
+        return None
+    entry = firmwares[0]
+    if not isinstance(entry, dict) or (installed := _version(entry.get("version"))) is None:
+        return None
+    return FirmwareVersion(installed, _version(entry.get("newVersion")))
+
+
+def _version(value: Any) -> str | None:
+    """A version as the device's other firmware versions show: 500120122 -> 50012.01.22.
+
+    The same packing as the IoT version register (major*10000 + minor*100 +
+    patch); any other text is kept as it is.
+    """
+    if not isinstance(value, str) or not value:
+        return None
+    if not value.isdigit():
+        return value
+    raw = int(value)
+    return f"{raw // 10000}.{(raw // 100) % 100:02d}.{raw % 100:02d}"
 
 
 def _flag(data: dict[str, Any], key: str) -> bool | None:

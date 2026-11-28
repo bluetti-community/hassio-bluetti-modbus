@@ -767,6 +767,11 @@
       "system_switch": {
         "name": "Системний перемикач"
       }
+    },
+    "update": {
+      "iot_firmware": {
+        "name": "Версія IoT"
+      }
     }
   },
   "exceptions": {
