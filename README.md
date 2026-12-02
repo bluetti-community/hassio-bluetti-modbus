@@ -94,6 +94,7 @@ Have another BLUETTI model? Register data is welcome in [bluetti-registers](http
 - On the AC500 and EP500Pro, never address a Modbus unit id other than 1: it freezes their Modbus TCP until a power cycle.
 - On the Apex 300, Grid Charging is the Custom working mode's "Charge From Grid" setting. It has no effect in Backup mode.
 - On the Apex 300, the AC charging mode can be changed, from Home Assistant as from the BLUETTI app, only while the unit's physical charging mode selector is on Auto.
+- On the Apex 300, IoT 10060.01.13 removes the Custom charging mode from the BLUETTI app. The unit still accepts Custom from Home Assistant, but it has no effect on that firmware. ([evidence](https://github.com/bluetti-community/bluetti-registers/issues/49#issuecomment-7347833429))
 - Energy and per-string PV fields have not been seen non-zero on the EP500Pro and AC200L.
 - On the AC300, there is no grid charging entity: its register does not follow the app's Grid Charge setting. Of the two PV inputs, only the power of input 1 is reported, next to the total.
 
