@@ -236,7 +236,7 @@ The polling intervals are fixed, because this device's Modbus TCP stack has been
 
 - **Readings:** every 15 seconds.
 - **Settings** (switches and SoC limits): every 60 seconds.
-- **Network status** (Balco 260): read from the device's web page every 5 minutes.
+- **Network status** (Balco 260 and Balco 500): read from the device's web page every 5 minutes.
 - **Failed polls:** up to five in a row are ridden out on the last values before entities go unavailable. They recover on the next successful poll.
 
 Home Assistant keeps one shared connection open and sends one request at a time. The device accepts very few simultaneous connections, and an EP2000 takes just one, so another Modbus client can lock this integration out, or be refused. To run one, disable the entry and restart Home Assistant first.
@@ -250,10 +250,10 @@ The exact set depends on your model.
 - **Grid:** frequency, import and export power, voltage, current and power per phase, lifetime import and export energy.
 - **AC output:** power, voltage, current and power per phase, lifetime energy.
 - **Inverter:** status, type, power, voltage and current per inverter, and totals.
-- **Diagnostics:** serial numbers, firmware versions, counts, protection and alarm registers. Inverter faults and warnings show the number of active codes, with each code and its meaning as attributes. On a Balco 260, also the Wi-Fi signal.
+- **Diagnostics:** serial numbers, firmware versions, counts, protection and alarm registers. Inverter faults and warnings show the number of active codes, with each code and its meaning as attributes. On a Balco 260 and a Balco 500, also the Wi-Fi signal in dBm, its icon showing the signal bars of the BLUETTI app.
 - **S Meter:** voltage, current, active, reactive and apparent power and power factor per phase, plus totals and averages.
 - **Switches, selects and numbers:** AC Output, System ON/OFF, DC Output, Grid Charging, Grid Feed-in, AC ECO, AC Power Lifting, Charging Mode, Working Mode, Min Discharge Limit and Max Charge Limit (5-100 % on a Balco 260, a Balco 500 and an EP2000), on the models listed in [Supported devices](#supported-devices).
-- **Binary sensors:** Online (S Meter); BLUETTI cloud connection and Internet reachable (Balco 260).
+- **Binary sensors:** Online (S Meter); BLUETTI cloud connection and Internet reachable (Balco 260 and Balco 500).
 - **Firmware update:** on a Balco 260 and a Balco 500, the installed IoT firmware and whether BLUETTI offers a newer one, read from the unit's web page. Install it from the BLUETTI app. ARM, DSP and BMS updates are not shown.
 
 > [!CAUTION]
