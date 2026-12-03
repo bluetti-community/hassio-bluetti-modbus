@@ -14,6 +14,8 @@
 > [!IMPORTANT]
 > **Home Assistant 2026.11 includes a BLUETTI Modbus integration for the Balco 260.** It gives you the Balco 260's readings with nothing to install. This repository covers more models and adds controls. See [Also available in Home Assistant](#also-available-in-home-assistant) for how the two relate.
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Contents
 
 - [Features](#features)
@@ -21,6 +23,7 @@
 - [Also available in Home Assistant](#also-available-in-home-assistant)
 - [Prerequisites](#prerequisites)
 - [Installation](#installation)
+- [Pre-release versions](#pre-release-versions)
 - [Setup](#setup)
 - [Data updates](#data-updates)
 - [Entities](#entities)
@@ -32,6 +35,8 @@
 - [Contributing](#contributing)
 - [Related projects](#related-projects)
 - [Disclaimer and license](#disclaimer-and-license)
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Features
 
@@ -166,6 +171,8 @@ Give the device a fixed address in your router.
 > [!NOTE]
 > Modbus TCP is only available on some models and firmware versions. If you cannot find these settings, your device does not support it yet. On an Apex 300, IoT 8026.17 serves the page on your home network; on 8026.14 it may be reachable only through the unit's own Wi-Fi access point. An EP2000 has no switch on its page: see its [notes](#supported-devices).
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Installation
 
 Requires **Home Assistant 2026.10.1 or newer**.
@@ -184,7 +191,13 @@ This repository is not in the Marketplace catalog, because it shares its domain 
 
 Installations made with HACS carry over when you update to Home Assistant 2026.11, with nothing to do. On Home Assistant 2026.10, add this repository to HACS as a custom repository of type **Integration**.
 
-### Pre-release versions
+### Manually
+
+Copy `custom_components/bluetti_modbus` into your configuration's `custom_components/` directory and restart Home Assistant.
+
+<!-- ha-marketplace:exclude-end -->
+
+## Pre-release versions
 
 Devices and features under test ship in a pre-release. The [releases page](https://github.com/bluetti-community/hassio-bluetti-modbus/releases) lists what each one carries.
 
@@ -192,10 +205,6 @@ Devices and features under test ship in a pre-release. The [releases page](https
 - **Every new one:** go to **Settings → Devices & services → Entities**, filter on the **BLUETTI Modbus** device of the Marketplace, enable the **Pre-release** entity, and turn it on.
 
 To return to an earlier version, restore a backup.
-
-### Manually
-
-Copy `custom_components/bluetti_modbus` into your configuration's `custom_components/` directory and restart Home Assistant.
 
 ## Setup
 
