@@ -14,7 +14,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from . import _unique_id_for
+from . import _unique_id_for, device_info_name
 from . import device_info as dev_info
 from .coordinator import PollingCoordinator
 from .network import NetworkStatusCoordinator
@@ -44,7 +44,7 @@ async def async_setup_entry(
             BluettiFirmwareUpdate(
                 network,
                 device_info,
-                _unique_id_for(coordinator, device_info.get("name"), "iot_firmware", "update"),
+                _unique_id_for(coordinator, device_info_name(device_info), "iot_firmware", "update"),
             )
         ]
     )

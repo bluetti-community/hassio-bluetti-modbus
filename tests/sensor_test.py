@@ -1643,7 +1643,8 @@ class TestCreatesBatterySensors(unittest.IsolatedAsyncioTestCase):
         # those fields and skips the rest, against the real profile.
         config_cls.from_dict.return_value = MagicMock(dev_type="pa030", address="10.2.1.60")
         dev_info_fn.return_value = _device_info()
-        battery_device_info_fn.return_value = {"name": "Test Device Battery"}
+        battery = {"name": "Test Device Battery"}
+        battery_device_info_fn.return_value = battery
 
         from custom_components.bluetti_modbus.coordinator import PollingCoordinator
 
@@ -1656,9 +1657,7 @@ class TestCreatesBatterySensors(unittest.IsolatedAsyncioTestCase):
 
         await async_setup_entry(hass, entry, added.extend)
 
-        on_battery = {
-            s._response_key for s in added if s.device_info == {"name": "Test Device Battery"}
-        }
+        on_battery = {s._response_key for s in added if s.device_info is battery}
         self.assertEqual(on_battery, {"b_ver_count", "b_soc", "b_cell_count", "b_ntc_count"})
 
     def test_every_profile_with_a_battery_block_gets_the_battery_sub_device(self):
