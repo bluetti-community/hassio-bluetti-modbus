@@ -17,7 +17,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from modbus_connection.exceptions import ModbusError
 
-from . import FullDeviceConfig, _unique_id_for
+from . import FullDeviceConfig, _unique_id_for, device_info_name
 from . import device_info as dev_info
 from .const import DOMAIN, FIELDS_SHOWN_VIA_SWITCH, SWITCH_TRANSLATION_KEYS
 from .coordinator import PollingCoordinator
@@ -88,7 +88,7 @@ class BluettiSwitchEntity(CoordinatorEntity[PollingCoordinator], SwitchEntity):
         # kept separately, narrowed to the always-real value this class is
         # constructed with, so _async_write below doesn't need a None check
         # for something that's never actually None here.
-        self._device_name = device_info.get("name")
+        self._device_name = device_info_name(device_info)
         self._attr_translation_key = translation_key or field_name
         self._attr_unique_id = _unique_id_for(coordinator, self._device_name, field_name, "switch")
 

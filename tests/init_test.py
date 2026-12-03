@@ -1,4 +1,5 @@
 import unittest
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, call, patch
 
 from homeassistant.exceptions import ConfigEntryError, HomeAssistantError
@@ -13,10 +14,13 @@ from custom_components.bluetti_modbus import (
     battery_device_name,
     battery_firmware,
     device_info,
+    device_info_fields,
+    device_info_name,
     get_unique_id,
     pack_device_info,
     phase_device_info,
     phase_device_name,
+    set_known_identity,
     stacked_battery_model,
     sub_device_model,
 )
@@ -2112,10 +2116,10 @@ class TestDeviceInfo(unittest.TestCase):
 
         info = device_info(entry)
 
-        self.assertEqual(info["identifiers"], {(DOMAIN, "10.2.1.60")})
-        self.assertEqual(info["name"], "My Balco260")
-        self.assertEqual(info["model"], "Balco 260")
-        self.assertEqual(info["configuration_url"], "http://10.2.1.60")
+        self.assertEqual(device_info_fields(info)["identifiers"], {(DOMAIN, "10.2.1.60")})
+        self.assertEqual(device_info_fields(info)["name"], "My Balco260")
+        self.assertEqual(device_info_fields(info)["model"], "Balco 260")
+        self.assertEqual(device_info_fields(info)["configuration_url"], "http://10.2.1.60")
 
     def test_a_serial_keyed_entry_also_identifies_the_device_by_serial(self):
         # The identifier Home Assistant's built-in bluetti_modbus gives it.
@@ -2127,7 +2131,7 @@ class TestDeviceInfo(unittest.TestCase):
         info = device_info(entry)
 
         self.assertEqual(
-            info["identifiers"], {(DOMAIN, "10.2.1.60"), (DOMAIN, "1234567890123")}
+            device_info_fields(info)["identifiers"], {(DOMAIN, "10.2.1.60"), (DOMAIN, "1234567890123")}
         )
 
     def test_returns_none_for_invalid_entry(self):
@@ -2154,7 +2158,7 @@ class TestDeviceInfo(unittest.TestCase):
 
         info = device_info(entry)
 
-        self.assertEqual(info["serial_number"], "1234567890123")
+        self.assertEqual(device_info_fields(info)["serial_number"], "1234567890123")
 
     def test_prefers_the_live_modbus_serial_over_the_entry_s_own_serial(self):
         # Can't happen for a real device today (only S Meter ever has
@@ -2175,7 +2179,7 @@ class TestDeviceInfo(unittest.TestCase):
 
         info = device_info(entry, coordinator)
 
-        self.assertEqual(info["serial_number"], "1234567890123")
+        self.assertEqual(device_info_fields(info)["serial_number"], "1234567890123")
 
     def test_falls_back_to_the_entry_s_own_firmware_version_when_modbus_has_none(self):
         # S Meter's only source is a one-time, best-effort WebSocket query
@@ -2193,7 +2197,7 @@ class TestDeviceInfo(unittest.TestCase):
 
         info = device_info(entry)
 
-        self.assertEqual(info["sw_version"], "V300510106")
+        self.assertEqual(device_info_fields(info)["sw_version"], "V300510106")
 
     def test_prefers_the_live_modbus_firmware_over_the_entry_s_own_firmware(self):
         # Same reasoning as the serial priority test above - can't happen
@@ -2211,7 +2215,7 @@ class TestDeviceInfo(unittest.TestCase):
 
         info = device_info(entry, coordinator)
 
-        self.assertEqual(info["sw_version"], "ARM v1.0, DSP v2.0")
+        self.assertEqual(device_info_fields(info)["sw_version"], "ARM v1.0, DSP v2.0")
 
 
 class TestPhaseDeviceInfo(unittest.TestCase):
@@ -2237,6 +2241,55 @@ class TestPhaseDeviceInfo(unittest.TestCase):
         entry.title = "My S Meter"
 
         self.assertEqual(phase_device_name(entry, "b"), "My S Meter Phase B")
+
+
+class TestDeviceInfoBothForms(unittest.TestCase):
+    # A plain dict up to Home Assistant 2026.10, an object with attributes
+    # and as_dict() from 2026.11: each helper is run on both, whatever the
+    # installed version.
+
+    def test_the_name_of_a_dict(self):
+        self.assertEqual(device_info_name({"name": "Balco 260"}), "Balco 260")
+        self.assertIsNone(device_info_name({}))
+
+    def test_the_name_of_an_object(self):
+        self.assertEqual(device_info_name(SimpleNamespace(name="Balco 260")), "Balco 260")
+        # An unset field holds a sentinel, not a string.
+        self.assertIsNone(device_info_name(SimpleNamespace(name=object())))
+        self.assertIsNone(device_info_name(SimpleNamespace(name=None)))
+
+    def test_the_fields_of_a_dict(self):
+        info = {"name": "Balco 260", "model": "Balco 260"}
+
+        fields = device_info_fields(info)
+
+        self.assertEqual(fields, info)
+        self.assertIsNot(fields, info)
+
+    def test_the_fields_of_an_object(self):
+        info = SimpleNamespace(as_dict=lambda: {"name": "Balco 260"})
+
+        self.assertEqual(device_info_fields(info), {"name": "Balco 260"})
+
+    def test_a_dict_gets_only_the_known_identity(self):
+        info = {}
+
+        set_known_identity(info, serial_number="2530000084722", sw_version=None)
+        self.assertEqual(info, {"serial_number": "2530000084722"})
+
+        set_known_identity(info, serial_number=None, sw_version="V300510106")
+        self.assertEqual(info, {"serial_number": "2530000084722", "sw_version": "V300510106"})
+
+    def test_an_object_gets_only_the_known_identity(self):
+        info = SimpleNamespace()
+
+        set_known_identity(info, serial_number="2530000084722", sw_version=None)
+        self.assertEqual(vars(info), {"serial_number": "2530000084722"})
+
+        set_known_identity(info, serial_number=None, sw_version="V300510106")
+        self.assertEqual(
+            vars(info), {"serial_number": "2530000084722", "sw_version": "V300510106"}
+        )
 
 
 class TestSubDeviceModel(unittest.TestCase):
@@ -2269,9 +2322,9 @@ class TestPackDeviceInfo(unittest.TestCase):
 
         info = pack_device_info(hass, entry, 2)
 
-        self.assertEqual(info["identifiers"], {(DOMAIN, "10.2.1.60-pack-2")})
-        self.assertEqual(info["name"], "My Balco260 Pack 2")
-        self.assertEqual(info["via_device_id"], "main-device-id")
+        self.assertEqual(device_info_fields(info)["identifiers"], {(DOMAIN, "10.2.1.60-pack-2")})
+        self.assertEqual(device_info_fields(info)["name"], "My Balco260 Pack 2")
+        self.assertEqual(device_info_fields(info)["via_device_id"], "main-device-id")
         dr_module.async_get_device_id_by_identifier.assert_called_once_with(
             hass, (DOMAIN, "10.2.1.60"), config_entry_id="entry1"
         )
@@ -2293,8 +2346,11 @@ class TestPackDeviceInfo(unittest.TestCase):
         entry.title = "My Balco260"
         coordinator = MagicMock(data={"pack_2_b_type": "BC260"})
 
-        self.assertEqual(pack_device_info(MagicMock(), entry, 2, coordinator)["model"], "BC260")
-        self.assertEqual(pack_device_info(MagicMock(), entry, 2)["model"], "Balco 260")
+        with_type = pack_device_info(MagicMock(), entry, 2, coordinator)
+        before_first_read = pack_device_info(MagicMock(), entry, 2)
+
+        self.assertEqual(device_info_fields(with_type)["model"], "BC260")
+        self.assertEqual(device_info_fields(before_first_read)["model"], "Balco 260")
 
 
 def _battery_entry(dev_type, title="My Balco260"):
@@ -2354,15 +2410,15 @@ class TestBatteryDeviceInfo(unittest.TestCase):
 
         info = battery_device_info(hass, entry, MagicMock(data={}))
 
-        self.assertEqual(info["identifiers"], {(DOMAIN, "10.2.1.60-battery")})
-        self.assertEqual(info["name"], "EP2000 Battery")
-        self.assertEqual(info["via_device_id"], "main-device-id")
+        self.assertEqual(device_info_fields(info)["identifiers"], {(DOMAIN, "10.2.1.60-battery")})
+        self.assertEqual(device_info_fields(info)["name"], "EP2000 Battery")
+        self.assertEqual(device_info_fields(info)["via_device_id"], "main-device-id")
         dr_module.async_get_device_id_by_identifier.assert_called_once_with(
             hass, (DOMAIN, "10.2.1.60"), config_entry_id="entry1"
         )
         # Not read yet: no serial or firmware to show.
-        self.assertNotIn("serial_number", info)
-        self.assertNotIn("sw_version", info)
+        self.assertNotIn("serial_number", device_info_fields(info))
+        self.assertNotIn("sw_version", device_info_fields(info))
 
     @patch("custom_components.bluetti_modbus.dr")
     def test_an_ep2000_battery_shows_its_serial_and_stack(self, dr_module):
@@ -2373,8 +2429,8 @@ class TestBatteryDeviceInfo(unittest.TestCase):
 
         info = battery_device_info(MagicMock(), _battery_entry("ep2000", "EP2000"), coordinator)
 
-        self.assertEqual(info["model"], "HV800 + 3 × B700")
-        self.assertEqual(info["serial_number"], "2530000084722")
+        self.assertEqual(device_info_fields(info)["model"], "HV800 + 3 × B700")
+        self.assertEqual(device_info_fields(info)["serial_number"], "2530000084722")
 
     @patch("custom_components.bluetti_modbus.dr")
     def test_an_ep2000_battery_lists_its_three_firmware_versions(self, dr_module):
@@ -2392,7 +2448,7 @@ class TestBatteryDeviceInfo(unittest.TestCase):
         info = battery_device_info(MagicMock(), _battery_entry("ep2000", "EP2000"), coordinator)
 
         self.assertEqual(
-            info["sw_version"], "BCU v1074.18, Safety Module v1076.05, BMU v1075.07"
+            device_info_fields(info)["sw_version"], "BCU v1074.18, Safety Module v1076.05, BMU v1075.07"
         )
 
     @patch("custom_components.bluetti_modbus.dr")
@@ -2401,7 +2457,7 @@ class TestBatteryDeviceInfo(unittest.TestCase):
 
         info = battery_device_info(MagicMock(), _battery_entry("ep2000"), coordinator)
 
-        self.assertEqual(info["model"], "HV800")
+        self.assertEqual(device_info_fields(info)["model"], "HV800")
 
     def test_returns_none_for_invalid_entry(self):
         entry = MagicMock()

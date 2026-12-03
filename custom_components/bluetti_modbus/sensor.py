@@ -31,6 +31,7 @@ from . import (
     battery_device_info,
     battery_device_name,
     battery_is_child_device,
+    device_info_name,
     pack_device_info,
     phase_device_info,
     phase_device_name,
@@ -410,7 +411,7 @@ async def async_setup_entry(
             metadata = dataclasses.replace(metadata, enabled_by_default=True)
         translation_key = None
         field_device_info: DeviceInfo | ChildDeviceInfo = device_info
-        device_name = device_info.get("name")
+        device_name = device_info_name(device_info)
         field_phase = _PHASE_FOR_FIELD.get(field.name)
         pv_input = PV_INPUT_FIELD.match(field.name)
         if beyond_reported_count(field.name, data):
@@ -474,7 +475,7 @@ async def async_setup_entry(
             sensor = BluettiSensor(
                 coordinator,
                 pack_info,
-                pack_info.get("name"),
+                device_info_name(pack_info),
                 field.address,
                 field.name,
                 unit_of_measurement=field.unit,
@@ -545,7 +546,7 @@ async def async_setup_entry(
             coordinator,
             device_info,
             name,
-            _unique_id_for(coordinator, device_info.get("name"), name, "sensor"),
+            _unique_id_for(coordinator, device_info_name(device_info), name, "sensor"),
         )
         for name in _CODE_DESCRIPTIONS
         if name in bluetti_device.get_sensors()
@@ -558,7 +559,7 @@ async def async_setup_entry(
                 BluettiWifiSignalSensor(
                     network,
                     device_info,
-                    _unique_id_for(coordinator, device_info.get("name"), "wifi_rssi", "sensor"),
+                    _unique_id_for(coordinator, device_info_name(device_info), "wifi_rssi", "sensor"),
                 )
             ]
         )

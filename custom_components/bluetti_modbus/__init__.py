@@ -102,7 +102,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         # Kept as the parent of its child devices.
         coordinator.device_id = (
             dr.async_get(hass)
-            .async_get_or_create(config_entry_id=entry.entry_id, **main_device_info)
+            .async_get_or_create(
+                config_entry_id=entry.entry_id, **device_info_fields(main_device_info)
+            )
             .id
         )
 
@@ -1169,8 +1171,8 @@ def device_info(
     )
 
     # Only set when actually known (coordinator given and already read at
-    # least once) - a key present with value None would overwrite what the
-    # main device registration already set, see this function's docstring.
+    # least once) - a field set to None would overwrite what the main device
+    # registration already set, see this function's docstring.
     serial_number, sw_version = _modbus_identity(coordinator)
     # S Meter has no serial-equivalent Modbus register at all (see
     # _modbus_identity()'s own docstring), so it never gets one this way -
@@ -1181,8 +1183,6 @@ def device_info(
     # config.serial set at all, so this never overrides a real Modbus read.
     if serial_number is None:
         serial_number = config.serial
-    if serial_number is not None:
-        info["serial_number"] = serial_number
     # Same reasoning as config.serial above, but for firmware - S Meter's
     # only source is a one-time, best-effort WebSocket query made during
     # zeroconf discovery (see smeter_ws.py), not a live Modbus read, so this
@@ -1190,10 +1190,45 @@ def device_info(
     # own docstring.
     if sw_version is None:
         sw_version = config.firmware_version
-    if sw_version is not None:
-        info["sw_version"] = sw_version
+    set_known_identity(info, serial_number=serial_number, sw_version=sw_version)
 
     return info
+
+
+# Device infos are TypedDicts, plain dicts, up to Home Assistant 2026.10 and
+# dataclasses from 2026.11, whose dict-style access warns from 2026.12 and
+# stops working in 2027.12. These three handle both.
+
+
+def set_known_identity(
+    info: DeviceInfo, *, serial_number: str | None, sw_version: str | None
+) -> None:
+    """Set the serial number and firmware that are known, leave the others unset."""
+    if isinstance(info, dict):
+        if serial_number is not None:
+            info["serial_number"] = serial_number
+        if sw_version is not None:
+            info["sw_version"] = sw_version
+        return
+    if serial_number is not None:
+        info.serial_number = serial_number
+    if sw_version is not None:
+        info.sw_version = sw_version
+
+
+def device_info_name(info: DeviceInfo | ChildDeviceInfo) -> str | None:
+    """The name a device info sets, None when it sets none."""
+    if isinstance(info, dict):
+        return info.get("name")
+    name = info.name
+    return name if isinstance(name, str) else None
+
+
+def device_info_fields(info: DeviceInfo) -> dict[str, Any]:
+    """The fields a device info sets, as async_get_or_create() takes them."""
+    if isinstance(info, dict):
+        return dict(info)
+    return info.as_dict()
 
 
 def phase_device_name(entry: ConfigEntry, phase: str) -> str:
@@ -1384,11 +1419,11 @@ def battery_device_info(
     )
 
     serial = data.get("b_serial")
-    if serial is not None:
-        info["serial_number"] = str(serial)
-    sw_version = battery_firmware(data)
-    if sw_version is not None:
-        info["sw_version"] = sw_version
+    set_known_identity(
+        info,
+        serial_number=None if serial is None else str(serial),
+        sw_version=battery_firmware(data),
+    )
 
     return info
 
