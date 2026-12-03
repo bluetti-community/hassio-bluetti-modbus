@@ -91,6 +91,15 @@
       },
       "soh": {
         "default": "mdi:battery-heart-variant"
+      },
+      "wifi_rssi": {
+        "default": "mdi:wifi-strength-outline",
+        "range": {
+          "-90": "mdi:wifi-strength-1",
+          "-80": "mdi:wifi-strength-2",
+          "-75": "mdi:wifi-strength-3",
+          "-67": "mdi:wifi-strength-4"
+        }
       }
     }
   },

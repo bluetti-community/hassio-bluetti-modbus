@@ -1,4 +1,6 @@
+import json
 import unittest
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
@@ -28,6 +30,10 @@ from custom_components.bluetti_modbus.web_page import (
     NO_NETWORK_STATUS,
     FirmwareVersion,
     NetworkStatus,
+)
+
+_ICONS_PATH = (
+    Path(__file__).parent.parent / "custom_components" / "bluetti_modbus" / "icons.json"
 )
 
 
@@ -79,6 +85,35 @@ class TestEntities(unittest.TestCase):
         self.assertEqual(sensor.entity_category, EntityCategory.DIAGNOSTIC)
         self.assertEqual(sensor.translation_key, "wifi_rssi")
         self.assertEqual(sensor.unique_id, "uid")
+
+    def test_the_signal_icon_shows_the_bars_of_the_app(self):
+        # The frontend shows the icon of the highest range key at or below
+        # the state, and the default icon below them all. Bars of the BLUETTI
+        # app's DeviceRssiView: 5 from -67 dBm, 4 from -75, 3 from -80, 2 from
+        # -90, 1 below.
+        icons = json.loads(_ICONS_PATH.read_text())["entity"]["sensor"]["wifi_rssi"]
+        thresholds = sorted((float(key), icon) for key, icon in icons["range"].items())
+
+        def icon_for(rssi):
+            shown = icons["default"]
+            for threshold, icon in thresholds:
+                if rssi >= threshold:
+                    shown = icon
+            return shown
+
+        for rssi, expected in (
+            (-40, "mdi:wifi-strength-4"),
+            (-67, "mdi:wifi-strength-4"),
+            (-68, "mdi:wifi-strength-3"),
+            (-75, "mdi:wifi-strength-3"),
+            (-76, "mdi:wifi-strength-2"),
+            (-80, "mdi:wifi-strength-2"),
+            (-81, "mdi:wifi-strength-1"),
+            (-90, "mdi:wifi-strength-1"),
+            (-91, "mdi:wifi-strength-outline"),
+        ):
+            with self.subTest(rssi=rssi):
+                self.assertEqual(icon_for(rssi), expected)
 
     def test_the_cloud_sensor_shows_the_link_and_whether_it_is_enabled(self):
         sensor = BluettiCloudConnectionBinarySensor(
