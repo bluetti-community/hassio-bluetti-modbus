@@ -909,6 +909,9 @@
       "e121": {
         "name": "E121: erro de configuração PV"
       },
+      "e127": {
+        "name": "E127: rede elétrica não conectada"
+      },
       "e129": {
         "name": "E129: anomalia de comunicação do módulo de bateria"
       },

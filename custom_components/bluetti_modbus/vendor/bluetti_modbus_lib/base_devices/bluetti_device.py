@@ -129,6 +129,11 @@ _TRANSIENT_RETRY_COUNT = 2
 # once while those were retried.
 _TRANSIENT_CAUSES = (ModbusProtocolError, ModbusTimeoutError, ModbusConnectionError)
 
+# The failures async_update_with_single_retry retries: the transient causes
+# above minus a timeout. A unit that does not answer at all (a counted pack
+# that is silent) would cost one more full timeout per retry.
+_SINGLE_RETRY_CAUSES = (ModbusProtocolError, ModbusConnectionError)
+
 # How long to leave the device before reading a setting back, and how many
 # times to look again. A Balco 260 applies a write immediately but serves
 # the old value for a moment afterwards - a read straight after the write
@@ -447,6 +452,50 @@ class BluettiDevice(Component):
                 if attempt == _TRANSIENT_RETRY_COUNT - 1:
                     await self.modbus_unit.disconnect()
                     raise
+
+    async def async_update_with_single_retry(self) -> None:
+        """Refresh this device's values, retrying at most once and never on a timeout.
+
+        For a unit that shares its connection with others and may not answer
+        at all, such as a Balco 260's expansion pack (see battery_pack())
+        read on the power station's connection:
+
+        - A busy reply (codes 5/6, acknowledge / server device busy) or a
+          transient failure (a corrupted or truncated reply,
+          ModbusProtocolError, or a connection the device dropped
+          mid-request, ModbusConnectionError) is retried once. That is one
+          retry in total: a busy reply followed by a transient failure, or
+          the other way round, is raised.
+        - A timeout is not retried: neither a request timeout
+          (ModbusTimeoutError) nor the 30 s budget of the whole read
+          expiring (TimeoutError). A unit that does not answer costs one
+          timeout per call, not three.
+        - This method never drops the connection, so the other units on it
+          keep their link. (A reply that answers another request,
+          ModbusDesyncError, is still dropped by the backend itself to
+          resynchronise, before it reaches this method.)
+
+        Under the pymodbus backend a corrupted reply surfaces as a timeout
+        (see async_update_with_retry), so it is not retried here; the
+        tmodbus backend reports it as ModbusProtocolError, which is.
+
+        Each attempt has the same 30 s budget as async_update_with_retry.
+        Failures are raised as there: BluettiModbusConnectionError with the
+        original error as __cause__, and a reply still busy after the retry
+        as the bare AcknowledgeError/ServerDeviceBusyError. Optional fields
+        a firmware refuses are dropped as in async_update().
+        """
+        try:
+            await self._async_update_with_timeout()
+            return
+        except (AcknowledgeError, ServerDeviceBusyError):
+            pass
+        except BluettiModbusConnectionError as err:
+            if isinstance(err.__cause__, TimeoutError) or not isinstance(
+                err.__cause__, _SINGLE_RETRY_CAUSES
+            ):
+                raise
+        await self._async_update_with_timeout()
 
     async def _async_update_with_timeout(self) -> None:
         # One async_update() call reads several register blocks sequentially

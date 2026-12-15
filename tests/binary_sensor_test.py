@@ -147,6 +147,7 @@ class TestBluettiCodeBinarySensor(unittest.IsolatedAsyncioTestCase):
             # Two faults at once, in two registers.
             ({50027: 1, 50028: 512}, {"E001", "E026"}, set()),
             ({50023: 8, 50024: 2}, set(), {"E116", "E130"}),
+            ({50023: 16384}, set(), {"E127"}),
             ({50031: 1}, {"E065"}, set()),
         )
         for registers, faults, warnings in cases:
@@ -211,7 +212,7 @@ class TestAsyncSetupEntry(unittest.IsolatedAsyncioTestCase):
         from custom_components.bluetti_modbus.coordinator import PollingCoordinator
 
         faults = {"d_inverter_fault": 54}
-        warnings = {"d_inverter_warning": 12}
+        warnings = {"d_inverter_warning": 13}
         expected = {
             "smeter": {},
             **dict.fromkeys(("ac200l", "ac240", "ac300", "ac500", "ep500p", "pa030"), warnings),
