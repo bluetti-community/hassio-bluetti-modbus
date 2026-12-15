@@ -716,6 +716,204 @@
       },
       "wan_reachable": {
         "name": "Internet acessível"
+      },
+      "inverter_fault": {
+        "name": "Falha do inversor"
+      },
+      "inverter_warning": {
+        "name": "Aviso do inversor"
+      },
+      "e001": {
+        "name": "E001: sobrecarga do inversor"
+      },
+      "e002": {
+        "name": "E002: sobreaquecimento do inversor"
+      },
+      "e003": {
+        "name": "E003: curto-circuito do inversor"
+      },
+      "e004": {
+        "name": "E004: falha na saída do inversor"
+      },
+      "e005": {
+        "name": "E005: falha na saída LLC"
+      },
+      "e006": {
+        "name": "E006: sobretensão do barramento"
+      },
+      "e007": {
+        "name": "E007: subtensão do barramento"
+      },
+      "e008": {
+        "name": "E008: sobrecorrente de hardware do inversor"
+      },
+      "e009": {
+        "name": "E009: sobrecorrente de hardware na entrada"
+      },
+      "e010": {
+        "name": "E010: tensão da bateria muito alta"
+      },
+      "e011": {
+        "name": "E011: tensão da bateria muito baixa"
+      },
+      "e012": {
+        "name": "E012: falha do relé principal"
+      },
+      "e013": {
+        "name": "E013: falha do relé da rede"
+      },
+      "e014": {
+        "name": "E014: anomalia de deriva do zero"
+      },
+      "e015": {
+        "name": "E015: falha da alimentação auxiliar"
+      },
+      "e016": {
+        "name": "E016: falha do ventilador"
+      },
+      "e017": {
+        "name": "E017: erro de múltiplos mestres"
+      },
+      "e018": {
+        "name": "E018: perda de fase"
+      },
+      "e019": {
+        "name": "E019: anomalia de comunicação entre várias unidades"
+      },
+      "e020": {
+        "name": "E020: anomalia de sincronização entre várias unidades"
+      },
+      "e021": {
+        "name": "E021: anomalia de configuração de várias unidades"
+      },
+      "e022": {
+        "name": "E022: anomalia da tensão do gerador"
+      },
+      "e023": {
+        "name": "E023: anomalia na inicialização do sistema"
+      },
+      "e024": {
+        "name": "E024: falha do relé de paralelismo"
+      },
+      "e025": {
+        "name": "E025: sobrecorrente na entrada da rede"
+      },
+      "e026": {
+        "name": "E026: sobrecarga de todo o equipamento"
+      },
+      "e027": {
+        "name": "E027: sobrecarga da saída CC"
+      },
+      "e028": {
+        "name": "E028: temperatura do inversor muito baixa"
+      },
+      "e033": {
+        "name": "E033: sobretensão PV 1"
+      },
+      "e034": {
+        "name": "E034: sobretensão PV 2"
+      },
+      "e035": {
+        "name": "E035: sobretensão PV 3"
+      },
+      "e036": {
+        "name": "E036: sobrecorrente PV 1"
+      },
+      "e037": {
+        "name": "E037: sobrecorrente PV 2"
+      },
+      "e038": {
+        "name": "E038: sobrecorrente PV 3"
+      },
+      "e039": {
+        "name": "E039: sobreaquecimento PV 1"
+      },
+      "e040": {
+        "name": "E040: sobreaquecimento PV 2"
+      },
+      "e041": {
+        "name": "E041: sobreaquecimento PV 3"
+      },
+      "e042": {
+        "name": "E042: falha de pré-carga PV"
+      },
+      "e043": {
+        "name": "E043: falha de hardware PV 1"
+      },
+      "e044": {
+        "name": "E044: falha de hardware PV 2"
+      },
+      "e065": {
+        "name": "E065: curto-circuito na saída CC"
+      },
+      "e066": {
+        "name": "E066: sobretensão na saída CC"
+      },
+      "e067": {
+        "name": "E067: sobrecorrente na saída CC"
+      },
+      "e068": {
+        "name": "E068: sobreaquecimento na saída CC"
+      },
+      "e069": {
+        "name": "E069: falha na saída CC"
+      },
+      "e070": {
+        "name": "E070: falha de comunicação do módulo de bateria"
+      },
+      "e071": {
+        "name": "E071: falha de comunicação do grupo de inversores"
+      },
+      "e072": {
+        "name": "E072: erro RTC"
+      },
+      "e073": {
+        "name": "E073: erro EEPROM"
+      },
+      "e074": {
+        "name": "E074: falha do sistema BMS"
+      },
+      "e075": {
+        "name": "E075: temperatura do controlador muito alta"
+      },
+      "e076": {
+        "name": "E076: anomalia de deriva do zero do DSP"
+      },
+      "e077": {
+        "name": "E077: temperatura da saída CC muito baixa"
+      },
+      "e113": {
+        "name": "E113: tensão da rede muito alta"
+      },
+      "e114": {
+        "name": "E114: tensão da rede muito baixa"
+      },
+      "e115": {
+        "name": "E115: frequência da rede muito alta"
+      },
+      "e116": {
+        "name": "E116: frequência da rede muito baixa"
+      },
+      "e117": {
+        "name": "E117: oscilação da rede"
+      },
+      "e118": {
+        "name": "E118: anomalia na rede de equipamentos"
+      },
+      "e119": {
+        "name": "E119: falha da porta da rede elétrica"
+      },
+      "e120": {
+        "name": "E120: anomalia de funcionamento do acessório"
+      },
+      "e121": {
+        "name": "E121: erro de configuração PV"
+      },
+      "e129": {
+        "name": "E129: anomalia de comunicação do módulo de bateria"
+      },
+      "e130": {
+        "name": "E130: anomalia de comunicação IoT"
       }
     },
     "number": {

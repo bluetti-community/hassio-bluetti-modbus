@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from enum import IntFlag
 
 # Home Assistant 2026.10 re-exports the device class without declaring it.
 from homeassistant.components.binary_sensor import (  # type: ignore[attr-defined,unused-ignore]
@@ -20,6 +21,7 @@ from . import FullDeviceConfig, _unique_id_for, device_info_name
 from . import device_info as dev_info
 from .coordinator import PollingCoordinator
 from .network import NetworkStatusCoordinator
+from .vendor.bluetti_modbus_lib import InverterFault, InverterWarning, get_device
 
 # Read-only: the coordinator does every read.
 PARALLEL_UPDATES = 0
@@ -65,7 +67,67 @@ async def async_setup_entry(
             )
             for field in NETWORK_FLAGS
         )
+    bluetti_device = get_device(config.dev_type)
+    # A known type, as in sensor.py's own setup.
+    assert bluetti_device is not None
+    for field, codes in _CODE_FIELDS.items():
+        if field in bluetti_device.get_sensors():
+            entities.extend(
+                BluettiCodeBinarySensor(coordinator, device_info, field, code)
+                for code in (None, *codes)
+            )
     async_add_entities(entities)
+
+
+# The inverter's fault and warning registers: one BLUETTI E code per set bit.
+_CODE_FIELDS: dict[str, type[IntFlag]] = {
+    "d_inverter_fault": InverterFault,
+    "d_inverter_warning": InverterWarning,
+}
+
+
+class BluettiCodeBinarySensor(CoordinatorEntity[PollingCoordinator], BinarySensorEntity):
+    """Whether the inverter reports a fault or a warning: any, or one E code.
+
+    Without a code it is on for any set bit, the ones BLUETTI's table marks
+    reserved included. Same unique IDs and names as Home Assistant's built-in
+    bluetti_modbus.
+    """
+
+    _attr_has_entity_name = True
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+
+    def __init__(
+        self,
+        coordinator: PollingCoordinator,
+        device_info: DeviceInfo,
+        field: str,
+        code: IntFlag | None = None,
+    ) -> None:
+        """Init the binary sensor."""
+        super().__init__(coordinator)
+        self._field = field
+        self._code = code
+        key = field
+        self._attr_translation_key = field.removeprefix("d_")
+        if code is not None:
+            assert code.name is not None  # iterating a flag only gives named members
+            self._attr_translation_key = code.name.lower()
+            key = f"{field}_{code.name.lower()}"
+            self._attr_entity_category = EntityCategory.DIAGNOSTIC
+            self._attr_entity_registry_enabled_default = False
+        self._attr_device_info = device_info
+        self._attr_unique_id = _unique_id_for(
+            coordinator, device_info_name(device_info), key, "binary_sensor"
+        )
+
+    @property
+    def is_on(self) -> bool | None:
+        """Whether the code, or any bit, is set; unknown when not read."""
+        value = (self.coordinator.data or {}).get(self._field)
+        if value is None:
+            return None
+        return bool(value) if self._code is None else self._code in value
 
 
 # The page's other yes/no network fields, each a diagnostic entity. Wi-Fi and

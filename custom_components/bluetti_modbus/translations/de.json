@@ -716,6 +716,204 @@
       },
       "wan_reachable": {
         "name": "Internet erreichbar"
+      },
+      "inverter_fault": {
+        "name": "Wechselrichterfehler"
+      },
+      "inverter_warning": {
+        "name": "Wechselrichterwarnung"
+      },
+      "e001": {
+        "name": "E001: Überlastung des Wechselrichters"
+      },
+      "e002": {
+        "name": "E002: Übertemperatur des Wechselrichters"
+      },
+      "e003": {
+        "name": "E003: Kurzschluss des Wechselrichters"
+      },
+      "e004": {
+        "name": "E004: Fehler am Wechselrichterausgang"
+      },
+      "e005": {
+        "name": "E005: Fehler am LLC-Ausgang"
+      },
+      "e006": {
+        "name": "E006: Überspannung am Bus"
+      },
+      "e007": {
+        "name": "E007: Unterspannung am Bus"
+      },
+      "e008": {
+        "name": "E008: Hardware-Überstrom des Wechselrichters"
+      },
+      "e009": {
+        "name": "E009: Hardware-Überstrom am Eingang"
+      },
+      "e010": {
+        "name": "E010: Batteriespannung zu hoch"
+      },
+      "e011": {
+        "name": "E011: Batteriespannung zu niedrig"
+      },
+      "e012": {
+        "name": "E012: Ausfall des Hauptrelais"
+      },
+      "e013": {
+        "name": "E013: Ausfall des Netzrelais"
+      },
+      "e014": {
+        "name": "E014: Anomalie der Nullpunktdrift"
+      },
+      "e015": {
+        "name": "E015: Störung der Hilfsstromversorgung"
+      },
+      "e016": {
+        "name": "E016: Lüfterfehler"
+      },
+      "e017": {
+        "name": "E017: Fehler durch mehrere Master"
+      },
+      "e018": {
+        "name": "E018: Phasenausfall"
+      },
+      "e019": {
+        "name": "E019: Kommunikationsstörung zwischen mehreren Geräten"
+      },
+      "e020": {
+        "name": "E020: Synchronisierungsstörung mehrerer Geräte"
+      },
+      "e021": {
+        "name": "E021: Konfigurationsstörung mehrerer Geräte"
+      },
+      "e022": {
+        "name": "E022: Anomalie der Generatorspannung"
+      },
+      "e023": {
+        "name": "E023: Fehler bei der Systeminitialisierung"
+      },
+      "e024": {
+        "name": "E024: Fehler des Parallelrelais"
+      },
+      "e025": {
+        "name": "E025: Überstrom am Netzeingang"
+      },
+      "e026": {
+        "name": "E026: Überlastung des gesamten Geräts"
+      },
+      "e027": {
+        "name": "E027: Überlastung des DC-Ausgangs"
+      },
+      "e028": {
+        "name": "E028: Temperatur des Wechselrichters zu niedrig"
+      },
+      "e033": {
+        "name": "E033: Überspannung PV 1"
+      },
+      "e034": {
+        "name": "E034: Überspannung PV 2"
+      },
+      "e035": {
+        "name": "E035: Überspannung PV 3"
+      },
+      "e036": {
+        "name": "E036: Überstrom PV 1"
+      },
+      "e037": {
+        "name": "E037: Überstrom PV 2"
+      },
+      "e038": {
+        "name": "E038: Überstrom PV 3"
+      },
+      "e039": {
+        "name": "E039: Übertemperatur PV 1"
+      },
+      "e040": {
+        "name": "E040: Übertemperatur PV 2"
+      },
+      "e041": {
+        "name": "E041: Übertemperatur PV 3"
+      },
+      "e042": {
+        "name": "E042: Fehler bei der PV-Vorladung"
+      },
+      "e043": {
+        "name": "E043: Hardwarefehler PV 1"
+      },
+      "e044": {
+        "name": "E044: Hardwarefehler PV 2"
+      },
+      "e065": {
+        "name": "E065: Kurzschluss am DC-Ausgang"
+      },
+      "e066": {
+        "name": "E066: Überspannung am DC-Ausgang"
+      },
+      "e067": {
+        "name": "E067: Überstrom am DC-Ausgang"
+      },
+      "e068": {
+        "name": "E068: Übertemperatur am DC-Ausgang"
+      },
+      "e069": {
+        "name": "E069: Fehler am DC-Ausgang"
+      },
+      "e070": {
+        "name": "E070: Kommunikationsfehler des Batteriemoduls"
+      },
+      "e071": {
+        "name": "E071: Kommunikationsfehler der Wechselrichtergruppe"
+      },
+      "e072": {
+        "name": "E072: RTC-Fehler"
+      },
+      "e073": {
+        "name": "E073: EEPROM-Fehler"
+      },
+      "e074": {
+        "name": "E074: BMS-Systemfehler"
+      },
+      "e075": {
+        "name": "E075: Temperatur des Controllers zu hoch"
+      },
+      "e076": {
+        "name": "E076: Anomalie der Nullpunktdrift des DSP"
+      },
+      "e077": {
+        "name": "E077: Temperatur am DC-Ausgang zu niedrig"
+      },
+      "e113": {
+        "name": "E113: Netzspannung zu hoch"
+      },
+      "e114": {
+        "name": "E114: Netzspannung zu niedrig"
+      },
+      "e115": {
+        "name": "E115: Netzfrequenz zu hoch"
+      },
+      "e116": {
+        "name": "E116: Netzfrequenz zu niedrig"
+      },
+      "e117": {
+        "name": "E117: Netzschwingungen"
+      },
+      "e118": {
+        "name": "E118: Störung der Gerätevernetzung"
+      },
+      "e119": {
+        "name": "E119: Fehler am Netzanschluss"
+      },
+      "e120": {
+        "name": "E120: Störung des Zubehörs"
+      },
+      "e121": {
+        "name": "E121: PV-Konfigurationsfehler"
+      },
+      "e129": {
+        "name": "E129: Kommunikationsstörung des Batteriemoduls"
+      },
+      "e130": {
+        "name": "E130: IoT-Kommunikationsstörung"
       }
     },
     "number": {

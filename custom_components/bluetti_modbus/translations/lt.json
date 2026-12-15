@@ -716,6 +716,204 @@
       },
       "wan_reachable": {
         "name": "Internetas pasiekiamas"
+      },
+      "inverter_fault": {
+        "name": "Inverterio gedimas"
+      },
+      "inverter_warning": {
+        "name": "Inverterio įspėjimas"
+      },
+      "e001": {
+        "name": "E001: inverterio perkrova"
+      },
+      "e002": {
+        "name": "E002: inverterio perkaitimas"
+      },
+      "e003": {
+        "name": "E003: inverterio trumpasis jungimas"
+      },
+      "e004": {
+        "name": "E004: inverterio išėjimo gedimas"
+      },
+      "e005": {
+        "name": "E005: LLC išėjimo gedimas"
+      },
+      "e006": {
+        "name": "E006: magistralės viršįtampis"
+      },
+      "e007": {
+        "name": "E007: per žema magistralės įtampa"
+      },
+      "e008": {
+        "name": "E008: aparatinė inverterio viršsrovė"
+      },
+      "e009": {
+        "name": "E009: aparatinė įėjimo viršsrovė"
+      },
+      "e010": {
+        "name": "E010: per aukšta baterijos įtampa"
+      },
+      "e011": {
+        "name": "E011: per žema baterijos įtampa"
+      },
+      "e012": {
+        "name": "E012: pagrindinės relės gedimas"
+      },
+      "e013": {
+        "name": "E013: tinklo relės gedimas"
+      },
+      "e014": {
+        "name": "E014: nulio dreifo anomalija"
+      },
+      "e015": {
+        "name": "E015: pagalbinio maitinimo gedimas"
+      },
+      "e016": {
+        "name": "E016: ventiliatoriaus gedimas"
+      },
+      "e017": {
+        "name": "E017: kelių pagrindinių įrenginių klaida"
+      },
+      "e018": {
+        "name": "E018: fazės dingimas"
+      },
+      "e019": {
+        "name": "E019: kelių įrenginių ryšio anomalija"
+      },
+      "e020": {
+        "name": "E020: kelių įrenginių sinchronizavimo anomalija"
+      },
+      "e021": {
+        "name": "E021: kelių įrenginių konfigūracijos anomalija"
+      },
+      "e022": {
+        "name": "E022: generatoriaus įtampos anomalija"
+      },
+      "e023": {
+        "name": "E023: sistemos inicijavimo anomalija"
+      },
+      "e024": {
+        "name": "E024: lygiagretaus jungimo relės gedimas"
+      },
+      "e025": {
+        "name": "E025: tinklo įėjimo viršsrovė"
+      },
+      "e026": {
+        "name": "E026: viso įrenginio perkrova"
+      },
+      "e027": {
+        "name": "E027: DC išėjimo perkrova"
+      },
+      "e028": {
+        "name": "E028: per žema inverterio temperatūra"
+      },
+      "e033": {
+        "name": "E033: PV 1 viršįtampis"
+      },
+      "e034": {
+        "name": "E034: PV 2 viršįtampis"
+      },
+      "e035": {
+        "name": "E035: PV 3 viršįtampis"
+      },
+      "e036": {
+        "name": "E036: PV 1 viršsrovė"
+      },
+      "e037": {
+        "name": "E037: PV 2 viršsrovė"
+      },
+      "e038": {
+        "name": "E038: PV 3 viršsrovė"
+      },
+      "e039": {
+        "name": "E039: PV 1 perkaitimas"
+      },
+      "e040": {
+        "name": "E040: PV 2 perkaitimas"
+      },
+      "e041": {
+        "name": "E041: PV 3 perkaitimas"
+      },
+      "e042": {
+        "name": "E042: PV išankstinio įkrovimo gedimas"
+      },
+      "e043": {
+        "name": "E043: PV 1 aparatinės įrangos gedimas"
+      },
+      "e044": {
+        "name": "E044: PV 2 aparatinės įrangos gedimas"
+      },
+      "e065": {
+        "name": "E065: DC išėjimo trumpasis jungimas"
+      },
+      "e066": {
+        "name": "E066: DC išėjimo viršįtampis"
+      },
+      "e067": {
+        "name": "E067: DC išėjimo viršsrovė"
+      },
+      "e068": {
+        "name": "E068: DC išėjimo perkaitimas"
+      },
+      "e069": {
+        "name": "E069: DC išėjimo gedimas"
+      },
+      "e070": {
+        "name": "E070: baterijos modulio ryšio gedimas"
+      },
+      "e071": {
+        "name": "E071: inverterių grupės ryšio gedimas"
+      },
+      "e072": {
+        "name": "E072: RTC klaida"
+      },
+      "e073": {
+        "name": "E073: EEPROM klaida"
+      },
+      "e074": {
+        "name": "E074: BMS sistemos gedimas"
+      },
+      "e075": {
+        "name": "E075: per aukšta valdiklio temperatūra"
+      },
+      "e076": {
+        "name": "E076: DSP nulio dreifo anomalija"
+      },
+      "e077": {
+        "name": "E077: per žema DC išėjimo temperatūra"
+      },
+      "e113": {
+        "name": "E113: per aukšta tinklo įtampa"
+      },
+      "e114": {
+        "name": "E114: per žema tinklo įtampa"
+      },
+      "e115": {
+        "name": "E115: per aukštas tinklo dažnis"
+      },
+      "e116": {
+        "name": "E116: per žemas tinklo dažnis"
+      },
+      "e117": {
+        "name": "E117: tinklo svyravimai"
+      },
+      "e118": {
+        "name": "E118: įrenginių tinklo veikimo anomalija"
+      },
+      "e119": {
+        "name": "E119: elektros tinklo jungties gedimas"
+      },
+      "e120": {
+        "name": "E120: priedo veikimo anomalija"
+      },
+      "e121": {
+        "name": "E121: PV konfigūracijos klaida"
+      },
+      "e129": {
+        "name": "E129: baterijos modulio ryšio anomalija"
+      },
+      "e130": {
+        "name": "E130: IoT ryšio anomalija"
       }
     },
     "number": {

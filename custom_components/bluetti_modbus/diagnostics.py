@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from enum import IntFlag
 from typing import Any
 
 from homeassistant.components.diagnostics import REDACTED, async_redact_data
@@ -109,6 +110,12 @@ async def async_get_config_entry_diagnostics(
             "data": async_redact_data(
                 data, {name for name in data if _is_serial_field(name)}
             ),
+        },
+        # The active E codes by name: "data" holds them as one number.
+        "active_codes": {
+            name: [code.name for code in value]
+            for name, value in data.items()
+            if isinstance(value, IntFlag)
         },
         # The same registers undecoded - see async_read_raw_registers(). A
         # width/sign/word-order question about any value in "data" above

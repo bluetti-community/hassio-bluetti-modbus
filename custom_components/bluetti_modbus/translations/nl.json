@@ -716,6 +716,204 @@
       },
       "wan_reachable": {
         "name": "Internet bereikbaar"
+      },
+      "inverter_fault": {
+        "name": "Omvormerstoring"
+      },
+      "inverter_warning": {
+        "name": "Omvormerwaarschuwing"
+      },
+      "e001": {
+        "name": "E001: overbelasting omvormer"
+      },
+      "e002": {
+        "name": "E002: oververhitting omvormer"
+      },
+      "e003": {
+        "name": "E003: kortsluiting omvormer"
+      },
+      "e004": {
+        "name": "E004: storing omvormeruitgang"
+      },
+      "e005": {
+        "name": "E005: storing LLC-uitgang"
+      },
+      "e006": {
+        "name": "E006: overspanning bus"
+      },
+      "e007": {
+        "name": "E007: onderspanning bus"
+      },
+      "e008": {
+        "name": "E008: hardwarematige overstroom omvormer"
+      },
+      "e009": {
+        "name": "E009: hardwarematige overstroom ingang"
+      },
+      "e010": {
+        "name": "E010: batterijspanning te hoog"
+      },
+      "e011": {
+        "name": "E011: batterijspanning te laag"
+      },
+      "e012": {
+        "name": "E012: storing hoofdrelais"
+      },
+      "e013": {
+        "name": "E013: storing netrelais"
+      },
+      "e014": {
+        "name": "E014: afwijkende nulpuntsdrift"
+      },
+      "e015": {
+        "name": "E015: storing hulpvoeding"
+      },
+      "e016": {
+        "name": "E016: ventilatorstoring"
+      },
+      "e017": {
+        "name": "E017: fout door meerdere masters"
+      },
+      "e018": {
+        "name": "E018: fase-uitval"
+      },
+      "e019": {
+        "name": "E019: communicatiestoring tussen meerdere apparaten"
+      },
+      "e020": {
+        "name": "E020: synchronisatiestoring tussen meerdere apparaten"
+      },
+      "e021": {
+        "name": "E021: configuratiestoring bij meerdere apparaten"
+      },
+      "e022": {
+        "name": "E022: afwijkende generatorspanning"
+      },
+      "e023": {
+        "name": "E023: fout bij systeeminitialisatie"
+      },
+      "e024": {
+        "name": "E024: storing parallelrelais"
+      },
+      "e025": {
+        "name": "E025: overstroom netingang"
+      },
+      "e026": {
+        "name": "E026: overbelasting van het hele apparaat"
+      },
+      "e027": {
+        "name": "E027: overbelasting DC-uitgang"
+      },
+      "e028": {
+        "name": "E028: temperatuur omvormer te laag"
+      },
+      "e033": {
+        "name": "E033: overspanning PV 1"
+      },
+      "e034": {
+        "name": "E034: overspanning PV 2"
+      },
+      "e035": {
+        "name": "E035: overspanning PV 3"
+      },
+      "e036": {
+        "name": "E036: overstroom PV 1"
+      },
+      "e037": {
+        "name": "E037: overstroom PV 2"
+      },
+      "e038": {
+        "name": "E038: overstroom PV 3"
+      },
+      "e039": {
+        "name": "E039: oververhitting PV 1"
+      },
+      "e040": {
+        "name": "E040: oververhitting PV 2"
+      },
+      "e041": {
+        "name": "E041: oververhitting PV 3"
+      },
+      "e042": {
+        "name": "E042: fout bij PV-voorlading"
+      },
+      "e043": {
+        "name": "E043: hardwarestoring PV 1"
+      },
+      "e044": {
+        "name": "E044: hardwarestoring PV 2"
+      },
+      "e065": {
+        "name": "E065: kortsluiting DC-uitgang"
+      },
+      "e066": {
+        "name": "E066: overspanning DC-uitgang"
+      },
+      "e067": {
+        "name": "E067: overstroom DC-uitgang"
+      },
+      "e068": {
+        "name": "E068: oververhitting DC-uitgang"
+      },
+      "e069": {
+        "name": "E069: storing DC-uitgang"
+      },
+      "e070": {
+        "name": "E070: communicatiefout batterijpakket"
+      },
+      "e071": {
+        "name": "E071: communicatiefout omvormergroep"
+      },
+      "e072": {
+        "name": "E072: RTC-fout"
+      },
+      "e073": {
+        "name": "E073: EEPROM-fout"
+      },
+      "e074": {
+        "name": "E074: storing BMS-systeem"
+      },
+      "e075": {
+        "name": "E075: temperatuur controller te hoog"
+      },
+      "e076": {
+        "name": "E076: afwijkende nulpuntsdrift DSP"
+      },
+      "e077": {
+        "name": "E077: temperatuur DC-uitgang te laag"
+      },
+      "e113": {
+        "name": "E113: netspanning te hoog"
+      },
+      "e114": {
+        "name": "E114: netspanning te laag"
+      },
+      "e115": {
+        "name": "E115: netfrequentie te hoog"
+      },
+      "e116": {
+        "name": "E116: netfrequentie te laag"
+      },
+      "e117": {
+        "name": "E117: netoscillatie"
+      },
+      "e118": {
+        "name": "E118: storing in het apparatennetwerk"
+      },
+      "e119": {
+        "name": "E119: storing netaansluiting"
+      },
+      "e120": {
+        "name": "E120: storing accessoire"
+      },
+      "e121": {
+        "name": "E121: PV-configuratiefout"
+      },
+      "e129": {
+        "name": "E129: communicatiestoring batterijpakket"
+      },
+      "e130": {
+        "name": "E130: communicatiestoring IoT"
       }
     },
     "number": {

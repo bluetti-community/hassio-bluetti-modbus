@@ -193,7 +193,8 @@ FIELDS_SHOWN_VIA_BINARY_SENSOR = {"d_status"}
 
 # d_inverter_fault/d_inverter_warning: not plain sensors. Each set bit is one
 # BLUETTI E code, so sensor.py shows them as BluettiCodesSensor (count of
-# active codes, the codes and their meaning as attributes).
+# active codes, the codes and their meaning as attributes) and
+# binary_sensor.py as BluettiCodeBinarySensor (any code, then one per code).
 FIELDS_NOT_SHOWN = {"d_inverter_fault", "d_inverter_warning"}
 
 # g_i_switch (57009, same address as Balco260's, a real switch there): reads
