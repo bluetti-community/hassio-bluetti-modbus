@@ -909,6 +909,9 @@
       "e121": {
         "name": "E121: PV konfigūracijos klaida"
       },
+      "e127": {
+        "name": "E127: elektros tinklas neprijungtas"
+      },
       "e129": {
         "name": "E129: baterijos modulio ryšio anomalija"
       },
