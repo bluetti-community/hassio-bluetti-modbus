@@ -21,7 +21,11 @@ from custom_components.bluetti_modbus.sensor import (
     PV_INPUT_TRANSLATION_KEYS,
     _snake_case,
 )
-from custom_components.bluetti_modbus.vendor.bluetti_modbus_lib import get_device
+from custom_components.bluetti_modbus.vendor.bluetti_modbus_lib import (
+    InverterFault,
+    InverterWarning,
+    get_device,
+)
 
 _TRANSLATIONS_PATH = (
     Path(__file__).parent.parent
@@ -156,6 +160,32 @@ class TestWorkingModeStatesHaveALabel(unittest.TestCase):
             not in _translations(lang)["entity"]["sensor"]["d_working_mode"]["state"]
         ]
         self.assertEqual(missing, [])
+
+
+class TestFaultAndWarningNames(unittest.TestCase):
+    """The fault and warning binary sensors (binary_sensor.py)."""
+
+    def test_every_code_has_a_distinct_name_led_by_it_in_every_language(self):
+        codes = [code.name for code in (*InverterFault, *InverterWarning)]
+        for lang in _LANGUAGES:
+            with self.subTest(lang=lang):
+                names = _translations(lang)["entity"]["binary_sensor"]
+                for code in codes:
+                    self.assertRegex(names[code.lower()]["name"], rf"^{code} ?: \S")
+                self.assertEqual(
+                    {key.upper() for key in names if re.fullmatch(r"e\d+", key)}, set(codes)
+                )
+                self.assertEqual(len({n["name"] for n in names.values()}), len(names))
+
+    def test_the_summaries_are_not_named_like_the_counts(self):
+        for lang in _LANGUAGES:
+            entity = _translations(lang)["entity"]
+            for key in ("inverter_fault", "inverter_warning"):
+                self.assertNotEqual(
+                    entity["binary_sensor"][key]["name"],
+                    entity["sensor"][f"d_{key}"]["name"],
+                    f"{lang}: {key}",
+                )
 
 
 class TestNoDuplicateSensorNames(unittest.TestCase):

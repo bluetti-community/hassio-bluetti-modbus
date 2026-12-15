@@ -716,6 +716,204 @@
       },
       "wan_reachable": {
         "name": "Internet accessible"
+      },
+      "inverter_fault": {
+        "name": "Défaut onduleur"
+      },
+      "inverter_warning": {
+        "name": "Avertissement onduleur"
+      },
+      "e001": {
+        "name": "E001 : surcharge de l'onduleur"
+      },
+      "e002": {
+        "name": "E002 : surchauffe de l'onduleur"
+      },
+      "e003": {
+        "name": "E003 : court-circuit de l'onduleur"
+      },
+      "e004": {
+        "name": "E004 : défaut de sortie de l'onduleur"
+      },
+      "e005": {
+        "name": "E005 : défaut de sortie LLC"
+      },
+      "e006": {
+        "name": "E006 : surtension du bus"
+      },
+      "e007": {
+        "name": "E007 : sous-tension du bus"
+      },
+      "e008": {
+        "name": "E008 : surintensité matérielle de l'onduleur"
+      },
+      "e009": {
+        "name": "E009 : surintensité matérielle d'entrée"
+      },
+      "e010": {
+        "name": "E010 : tension de batterie trop élevée"
+      },
+      "e011": {
+        "name": "E011 : tension de batterie trop basse"
+      },
+      "e012": {
+        "name": "E012 : défaillance du relais principal"
+      },
+      "e013": {
+        "name": "E013 : défaillance du relais réseau"
+      },
+      "e014": {
+        "name": "E014 : anomalie de dérive du zéro"
+      },
+      "e015": {
+        "name": "E015 : défaut de l'alimentation auxiliaire"
+      },
+      "e016": {
+        "name": "E016 : défaut de ventilateur"
+      },
+      "e017": {
+        "name": "E017 : erreur de maîtres multiples"
+      },
+      "e018": {
+        "name": "E018 : phase manquante"
+      },
+      "e019": {
+        "name": "E019 : anomalie de communication multi-appareils"
+      },
+      "e020": {
+        "name": "E020 : anomalie de synchronisation multi-appareils"
+      },
+      "e021": {
+        "name": "E021 : anomalie de configuration multi-appareils"
+      },
+      "e022": {
+        "name": "E022 : anomalie de tension du générateur"
+      },
+      "e023": {
+        "name": "E023 : anomalie d'initialisation du système"
+      },
+      "e024": {
+        "name": "E024 : défaut du relais de mise en parallèle"
+      },
+      "e025": {
+        "name": "E025 : surintensité d'entrée réseau"
+      },
+      "e026": {
+        "name": "E026 : surcharge de l'appareil complet"
+      },
+      "e027": {
+        "name": "E027 : surcharge de la sortie DC"
+      },
+      "e028": {
+        "name": "E028 : température de l'onduleur trop basse"
+      },
+      "e033": {
+        "name": "E033 : surtension PV 1"
+      },
+      "e034": {
+        "name": "E034 : surtension PV 2"
+      },
+      "e035": {
+        "name": "E035 : surtension PV 3"
+      },
+      "e036": {
+        "name": "E036 : surintensité PV 1"
+      },
+      "e037": {
+        "name": "E037 : surintensité PV 2"
+      },
+      "e038": {
+        "name": "E038 : surintensité PV 3"
+      },
+      "e039": {
+        "name": "E039 : surchauffe PV 1"
+      },
+      "e040": {
+        "name": "E040 : surchauffe PV 2"
+      },
+      "e041": {
+        "name": "E041 : surchauffe PV 3"
+      },
+      "e042": {
+        "name": "E042 : défaut de précharge PV"
+      },
+      "e043": {
+        "name": "E043 : défaut matériel PV 1"
+      },
+      "e044": {
+        "name": "E044 : défaut matériel PV 2"
+      },
+      "e065": {
+        "name": "E065 : court-circuit de la sortie DC"
+      },
+      "e066": {
+        "name": "E066 : surtension de la sortie DC"
+      },
+      "e067": {
+        "name": "E067 : surintensité de la sortie DC"
+      },
+      "e068": {
+        "name": "E068 : surchauffe de la sortie DC"
+      },
+      "e069": {
+        "name": "E069 : défaut de la sortie DC"
+      },
+      "e070": {
+        "name": "E070 : défaut de communication du pack batterie"
+      },
+      "e071": {
+        "name": "E071 : défaut de communication du groupe d'onduleurs"
+      },
+      "e072": {
+        "name": "E072 : erreur RTC"
+      },
+      "e073": {
+        "name": "E073 : erreur EEPROM"
+      },
+      "e074": {
+        "name": "E074 : défaut du système BMS"
+      },
+      "e075": {
+        "name": "E075 : température du contrôleur trop élevée"
+      },
+      "e076": {
+        "name": "E076 : anomalie de dérive du zéro du DSP"
+      },
+      "e077": {
+        "name": "E077 : température de la sortie DC trop basse"
+      },
+      "e113": {
+        "name": "E113 : tension réseau trop élevée"
+      },
+      "e114": {
+        "name": "E114 : tension réseau trop basse"
+      },
+      "e115": {
+        "name": "E115 : fréquence réseau trop élevée"
+      },
+      "e116": {
+        "name": "E116 : fréquence réseau trop basse"
+      },
+      "e117": {
+        "name": "E117 : oscillation du réseau"
+      },
+      "e118": {
+        "name": "E118 : anomalie de mise en réseau des appareils"
+      },
+      "e119": {
+        "name": "E119 : défaut du port réseau électrique"
+      },
+      "e120": {
+        "name": "E120 : anomalie de fonctionnement de l'accessoire"
+      },
+      "e121": {
+        "name": "E121 : erreur de configuration PV"
+      },
+      "e129": {
+        "name": "E129 : anomalie de communication du pack batterie"
+      },
+      "e130": {
+        "name": "E130 : anomalie de communication IoT"
       }
     },
     "number": {

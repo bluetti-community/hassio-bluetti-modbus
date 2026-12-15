@@ -6,6 +6,10 @@ from modbus_connection.exceptions import ModbusTimeoutError
 from custom_components.bluetti_modbus.diagnostics import (
     async_get_config_entry_diagnostics,
 )
+from custom_components.bluetti_modbus.vendor.bluetti_modbus_lib import (
+    InverterFault,
+    InverterWarning,
+)
 
 
 class TestAsyncGetConfigEntryDiagnostics(unittest.IsolatedAsyncioTestCase):
@@ -86,6 +90,30 @@ class TestAsyncGetConfigEntryDiagnostics(unittest.IsolatedAsyncioTestCase):
         diagnostics = await async_get_config_entry_diagnostics(hass, entry)
 
         self.assertEqual(diagnostics["coordinator"]["data"], {})
+
+
+class TestActiveCodes(unittest.IsolatedAsyncioTestCase):
+    async def test_lists_the_active_codes_by_name(self):
+        coordinator = MagicMock(
+            last_update_success=True,
+            update_interval="0:00:30",
+            data={
+                "d_inverter_fault": InverterFault.E001 | InverterFault.E026,
+                "d_inverter_warning": InverterWarning.NoWarning,
+                "b_soc": 71,
+            },
+        )
+        coordinator.async_read_raw_registers = AsyncMock(return_value={})
+        coordinator.device.field_names.return_value = []
+        entry = _entry()
+        entry.runtime_data = coordinator
+
+        diagnostics = await async_get_config_entry_diagnostics(MagicMock(), entry)
+
+        self.assertEqual(
+            diagnostics["active_codes"],
+            {"d_inverter_fault": ["E001", "E026"], "d_inverter_warning": []},
+        )
 
 
 def _entry() -> MagicMock:
