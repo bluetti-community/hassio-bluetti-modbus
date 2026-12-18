@@ -1148,6 +1148,36 @@ class TestAsyncSetupEntry(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(by_key["pv_1_i_type"]._attr_entity_registry_enabled_default)
         self.assertTrue(by_key["pv_i_e_local"]._attr_entity_registry_enabled_default)
 
+    @patch("custom_components.bluetti_modbus.sensor.pv_input_device_info")
+    @patch("custom_components.bluetti_modbus.sensor.dev_info")
+    @patch("custom_components.bluetti_modbus.sensor.FullDeviceConfig")
+    async def test_ac200l_grid_voltage_is_a_station_sensor(
+        self, config_cls, dev_info_fn, pv_input_device_info_fn
+    ):
+        # 50236, read on an AC200PL in whole volts (bluetti-registers#94):
+        # one grid phase, so on the station, enabled, as on the AC240.
+        config_cls.from_dict.return_value = MagicMock(dev_type="ac200l", address="10.2.1.60")
+        station = _device_info()
+        dev_info_fn.return_value = station
+        pv_input_device_info_fn.return_value = {"name": "Test Device PV 1"}
+
+        from custom_components.bluetti_modbus.coordinator import PollingCoordinator
+
+        coordinator = MagicMock(spec=PollingCoordinator, config_entry=MagicMock(), data={})
+        coordinator.data = {}
+        hass = MagicMock()
+        entry = MagicMock(entry_id="entry1")
+        entry.runtime_data = coordinator
+        added = []
+
+        await async_setup_entry(hass, entry, added.extend)
+
+        voltage = {getattr(s, "_response_key", None): s for s in added}["g_1_i_v"]
+        self.assertIs(voltage.device_info, station)
+        self.assertEqual(voltage._attr_device_class, SensorDeviceClass.VOLTAGE)
+        self.assertEqual(voltage._attr_native_unit_of_measurement, "V")
+        self.assertTrue(voltage._attr_entity_registry_enabled_default)
+
     @patch("custom_components.bluetti_modbus.sensor.get_device")
     @patch("custom_components.bluetti_modbus.sensor.dev_info")
     @patch("custom_components.bluetti_modbus.sensor.FullDeviceConfig")

@@ -23,6 +23,7 @@ class AC200L(BluettiDevice):
         (50217, 50217),
         (50219, 50219),
         (50229, 50229),
+        (50236, 50236),
         (50267, 50267),
         (50268, 50268),
         (50269, 50269),
@@ -124,6 +125,12 @@ class AC200L(BluettiDevice):
         unit="kWh",
         scale=0.1,
         count=1,
+    )
+    g_1_i_v = field(
+        t=FieldType.UINT16,
+        address=50236,
+        unit="V",
+        scale=1,
     )
     pv_dc_count = nibble(50267, high=False)
 
