@@ -103,9 +103,12 @@ _INTERNAL_WRITE_ADDRESS: dict[str, dict[int, int]] = {
 # that read with an illegal data address; the device then drops the field
 # and reads the rest - see BluettiDevice.async_update. Balco260: the working
 # mode (57020) is not in BLUETTI's register list and has been read on one
-# firmware only.
+# firmware only. AC200L: the grid voltage (50236) has been read on an
+# AC200PL only, and the AC200L refuses an address it does not serve with an
+# illegal data address.
 _OPTIONAL_FIELDS: dict[str, tuple[str, ...]] = {
     "Balco260": ("d_working_mode",),
+    "AC200L": ("g_1_i_v",),
 }
 
 # How many times a transient corrupted/truncated-reply error gets retried
