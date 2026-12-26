@@ -202,7 +202,7 @@ class TestBuiltInIntegrationSetup(_RealRegistries):
         self.assertTrue(await async_migrate_entry(self.hass, entry))
         await self._setup(entry, BALCO260_DATA)
 
-        self.assertEqual(entry.version, 34)
+        self.assertEqual(entry.version, 35)
         self.assertEqual(entry.unique_id, str(SERIAL))
         self.assertEqual(entry.title, "Balco 260")
         self.assertEqual(self._main_device(entry).id, device.id)

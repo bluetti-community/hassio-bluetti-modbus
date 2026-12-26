@@ -232,17 +232,6 @@ FP_FIELDS_NOT_SHOWN = {
 # (bluetti-registers#65). Neither is shown.
 AC240_FIELDS_NOT_SHOWN = {"d_iot_serial", "d_num_battery_packs"}
 
-# Balco 500: the totals block reads 0 for the pack count, total SoC, total
-# SoH and the total times on a real unit, while the pack block holds the
-# real values (bluetti-registers#68), so those totals are not shown.
-BALCO500_FIELDS_NOT_SHOWN = {
-    "d_num_battery_packs",
-    "b_soc_total",
-    "b_soh_total",
-    "b_time_to_empty_total",
-    "b_time_to_full_total",
-}
-
 # Apex 300: d_num_battery_packs (51001) reads 0 with four packs attached,
 # whether the BLUETTI app is closed or shows the packs (bluetti-modbus#164),
 # so it is not shown.
