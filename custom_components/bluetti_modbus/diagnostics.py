@@ -8,7 +8,6 @@ from typing import Any
 from homeassistant.components.diagnostics import REDACTED, async_redact_data
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from modbus_connection.exceptions import ModbusError
 
 from .coordinator import PollingCoordinator
 
@@ -54,19 +53,19 @@ def _serial_addresses(coordinator: PollingCoordinator) -> set[int]:
     return addresses
 
 
-async def _raw_registers(coordinator: PollingCoordinator) -> dict[str, Any]:
-    """The undecoded register words behind coordinator.data, serials redacted.
+async def _raw_registers(
+    coordinator: PollingCoordinator,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The undecoded register words behind coordinator.data, serials
+    redacted, and the report of how each block's read went.
 
-    A failed read must not fail the whole diagnostics download - the
-    decoded snapshot above is still worth having, and the error itself is
-    part of what a dump is for. So it lands under "error" instead.
+    A refused block or a lost link does not fail the download: the blocks
+    that answered keep their words, and the report says what happened to
+    the others (see async_read_raw_registers()).
     """
-    try:
-        raw = await coordinator.async_read_raw_registers()
-    except (ModbusError, TimeoutError) as err:
-        return {"error": f"{type(err).__name__}: {err}"}
+    raw, blocks = await coordinator.async_read_raw_registers()
     serials = _serial_addresses(coordinator)
-    return {
+    redacted = {
         component: {
             space: {
                 address: (REDACTED if address in serials else word)
@@ -76,6 +75,7 @@ async def _raw_registers(coordinator: PollingCoordinator) -> dict[str, Any]:
         }
         for component, spaces in raw.items()
     }
+    return redacted, dict(blocks)
 
 
 async def async_get_config_entry_diagnostics(
@@ -92,6 +92,7 @@ async def async_get_config_entry_diagnostics(
     """
     coordinator: PollingCoordinator = entry.runtime_data
     data = coordinator.data if isinstance(coordinator.data, dict) else {}
+    raw_registers, raw_register_blocks = await _raw_registers(coordinator)
 
     return {
         "entry_data": async_redact_data(dict(entry.data), _TO_REDACT_ENTRY),
@@ -123,5 +124,8 @@ async def async_get_config_entry_diagnostics(
         # and modbus_connection's mock can load this map back as a fixture
         # (load_raw() accepts JSON's string keys since 4.12.0), so a real
         # device's dump can become a regression test verbatim.
-        "raw_registers": await _raw_registers(coordinator),
+        "raw_registers": raw_registers,
+        # Per block: its address and count, "ok", "refused" or "no reply"
+        # (or "not read" after a lost link), the attempts and their errors.
+        "raw_register_blocks": raw_register_blocks,
     }

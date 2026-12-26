@@ -6,7 +6,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from modbus_connection import ModbusTcpParams
-from modbus_connection.exceptions import ModbusConnectionError
+from modbus_connection.exceptions import (
+    ModbusConnectionError,
+    ModbusExceptionError,
+    ModbusTimeoutError,
+)
 
 from custom_components.bluetti_modbus.coordinator import (
     POLL_FAILURES_TOLERATED,
@@ -580,56 +584,145 @@ class TestReadingsAndSettingsSplit(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await coordinator._async_update_data(), {})
 
 
+def _refused(code: int) -> ModbusExceptionError:
+    return ModbusExceptionError.from_code(code, f"returned Modbus exception code {code}")
+
+
+def _record(address, count, result, attempts, errors=()):
+    return {
+        "address": address,
+        "count": count,
+        "result": result,
+        "attempts": attempts,
+        "errors": list(errors),
+    }
+
+
+@patch(f"{_COORDINATOR}.RAW_READ_RETRY_DELAY", 0)
 class TestReadRawRegisters(unittest.IsolatedAsyncioTestCase):
     """The undecoded register words behind a diagnostics dump - see
     PollingCoordinator.async_read_raw_registers()."""
 
+    def _device(self, link, *replies):
+        link.device.poll_blocks = MagicMock(return_value=((50001, 2), (57009, 2)))
+        read = AsyncMock(side_effect=list(replies))
+        link.device.modbus_unit.read_holding_registers = read
+        return read
+
     @_shared
-    async def test_returns_the_devices_raw_map(self, link):
-        raw = {"holding": {50001: 1, 50002: 432}}
-        link.device.async_read_raw = AsyncMock(return_value=raw)
+    async def test_reads_each_poll_block_on_its_own(self, link):
+        read = self._device(link, [1, 432], [0, 1])
         coordinator = PollingCoordinator(MagicMock(), MagicMock(), _config())
 
-        result = await coordinator.async_read_raw_registers()
+        raw, report = await coordinator.async_read_raw_registers()
 
-        self.assertEqual(result, {"device": raw})
-        # notify=False: a diagnostics read must not fire update listeners
-        # as if it were a poll.
-        link.device.async_read_raw.assert_awaited_once_with(notify=False)
+        self.assertEqual(raw, {"device": {"holding": {50001: 1, 50002: 432, 57009: 0, 57010: 1}}})
+        self.assertEqual(
+            report,
+            {"device": [_record(50001, 2, "ok", 1), _record(57009, 2, "ok", 1)]},
+        )
+        self.assertEqual(
+            [c.args for c in read.await_args_list], [(50001, 2), (57009, 2)]
+        )
 
-    @patch("custom_components.bluetti_modbus.coordinator.aggregate_pack_summary_component")
+    @_shared
+    async def test_a_block_refused_with_code_4_5_or_6_is_tried_again(self, link):
+        self._device(link)
+        coordinator = PollingCoordinator(MagicMock(), MagicMock(), _config())
+        for code in (4, 5, 6):
+            with self.subTest(code=code):
+                self._device(link, [1, 2], _refused(code), [0, 1])
+
+                raw, report = await coordinator.async_read_raw_registers()
+
+                self.assertEqual(raw["device"]["holding"][57010], 1)
+                record = report["device"][1]
+                self.assertEqual((record["result"], record["attempts"]), ("ok", 2))
+                self.assertEqual(len(record["errors"]), 1)
+
+    @_shared
+    async def test_a_block_still_refused_keeps_the_others(self, link):
+        self._device(link, [1, 2], _refused(4), _refused(4), _refused(4))
+        coordinator = PollingCoordinator(MagicMock(), MagicMock(), _config())
+
+        raw, report = await coordinator.async_read_raw_registers()
+
+        self.assertEqual(raw, {"device": {"holding": {50001: 1, 50002: 2}}})
+        record = report["device"][1]
+        self.assertEqual((record["result"], record["attempts"]), ("refused", 3))
+        self.assertEqual(len(record["errors"]), 3)
+
+    @_shared
+    async def test_another_code_is_not_tried_again(self, link):
+        read = self._device(link, _refused(2), [0, 1])
+        coordinator = PollingCoordinator(MagicMock(), MagicMock(), _config())
+
+        raw, report = await coordinator.async_read_raw_registers()
+
+        self.assertEqual(raw, {"device": {"holding": {57009: 0, 57010: 1}}})
+        self.assertEqual(report["device"][0]["result"], "refused")
+        self.assertEqual(report["device"][0]["attempts"], 1)
+        self.assertEqual(read.await_count, 2)
+
+    @patch(f"{_COORDINATOR}.aggregate_pack_summary_component")
+    @_shared
+    async def test_a_lost_link_ends_the_dump(self, link, aggregate_fn):
+        link.device = MagicMock(spec=Balco260)
+        read = self._device(link, ModbusTimeoutError("no reply"))
+        link.read = AsyncMock(return_value={})
+        aggregate = aggregate_fn.return_value
+        aggregate.async_update_with_retry = AsyncMock()
+        aggregate.values = {}
+        aggregate.poll_blocks = MagicMock(return_value=((51001, 8),))
+        aggregate.modbus_unit.read_holding_registers = AsyncMock()
+        coordinator = PollingCoordinator(MagicMock(), MagicMock(), _config())
+        await coordinator._async_update_data()
+
+        raw, report = await coordinator.async_read_raw_registers()
+
+        self.assertEqual(
+            raw,
+            {"device": {"holding": {}}, "aggregate_pack_summary": {"holding": {}}},
+        )
+        self.assertEqual(
+            report,
+            {
+                "device": [
+                    _record(50001, 2, "no reply", 1, ["ModbusTimeoutError: no reply"]),
+                    _record(57009, 2, "not read", 0),
+                ],
+                "aggregate_pack_summary": [_record(51001, 8, "not read", 0)],
+            },
+        )
+        self.assertEqual(read.await_count, 1)
+        aggregate.modbus_unit.read_holding_registers.assert_not_awaited()
+
+    @patch(f"{_COORDINATOR}.aggregate_pack_summary_component")
     @_shared
     async def test_includes_the_aggregate_summary_once_a_poll_has_built_it(
         self, link, aggregate_fn
     ):
         link.device = MagicMock(spec=Balco260)
-        link.device.async_read_raw = AsyncMock(
-            return_value={"holding": {50001: 1}}
-        )
+        self._device(link, [1, 2], [0, 1], [1, 2], [0, 1])
         link.read = AsyncMock(return_value={})
         aggregate = aggregate_fn.return_value
         aggregate.async_update_with_retry = AsyncMock()
         aggregate.values = {}
-        aggregate.async_read_raw = AsyncMock(return_value={"holding": {51001: 4}})
+        aggregate.poll_blocks = MagicMock(return_value=((51001, 1),))
+        aggregate.modbus_unit.read_holding_registers = AsyncMock(return_value=[4])
         coordinator = PollingCoordinator(MagicMock(), MagicMock(), _config())
 
         # Before any poll the aggregate component doesn't exist yet - the
         # raw dump only covers the main device.
-        self.assertEqual(
-            await coordinator.async_read_raw_registers(),
-            {"device": {"holding": {50001: 1}}},
-        )
+        raw, report = await coordinator.async_read_raw_registers()
+        self.assertEqual(list(raw), ["device"])
+        self.assertEqual(list(report), ["device"])
 
         await coordinator._async_update_data()
 
-        self.assertEqual(
-            await coordinator.async_read_raw_registers(),
-            {
-                "device": {"holding": {50001: 1}},
-                "aggregate_pack_summary": {"holding": {51001: 4}},
-            },
-        )
-        aggregate.async_read_raw.assert_awaited_once_with(notify=False)
+        raw, report = await coordinator.async_read_raw_registers()
+        self.assertEqual(raw["aggregate_pack_summary"], {"holding": {51001: 4}})
+        self.assertEqual(report["aggregate_pack_summary"], [_record(51001, 1, "ok", 1)])
 
     @_shared
     async def test_waits_for_an_in_flight_poll_to_finish(self, link):
@@ -645,7 +738,7 @@ class TestReadRawRegisters(unittest.IsolatedAsyncioTestCase):
             return {}
 
         link.read = slow_read
-        link.device.async_read_raw = AsyncMock(return_value={})
+        raw_read = self._device(link, [1, 2], [0, 1])
         coordinator = PollingCoordinator(MagicMock(), MagicMock(), _config())
 
         update_task = asyncio.ensure_future(coordinator._async_update_data())
@@ -653,13 +746,13 @@ class TestReadRawRegisters(unittest.IsolatedAsyncioTestCase):
 
         raw_task = asyncio.ensure_future(coordinator.async_read_raw_registers())
         await asyncio.sleep(0)
-        self.assertFalse(link.device.async_read_raw.called)
+        self.assertFalse(raw_read.called)
 
         release_read.set()
         await update_task
         await raw_task
 
-        link.device.async_read_raw.assert_awaited_once()
+        self.assertEqual(raw_read.await_count, 2)
 
 
 class TestAggregatePackSummary(unittest.IsolatedAsyncioTestCase):

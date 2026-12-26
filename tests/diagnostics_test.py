@@ -1,8 +1,6 @@
 import unittest
 from unittest.mock import AsyncMock, MagicMock
 
-from modbus_connection.exceptions import ModbusTimeoutError
-
 from custom_components.bluetti_modbus.diagnostics import (
     async_get_config_entry_diagnostics,
 )
@@ -36,7 +34,7 @@ class TestAsyncGetConfigEntryDiagnostics(unittest.IsolatedAsyncioTestCase):
                 "pack_2_b_serial": 777,
             },
         )
-        coordinator.async_read_raw_registers = AsyncMock(return_value={})
+        coordinator.async_read_raw_registers = AsyncMock(return_value=({}, {}))
         coordinator.device.field_names.return_value = []
         hass = MagicMock()
         entry.runtime_data = coordinator
@@ -82,7 +80,7 @@ class TestAsyncGetConfigEntryDiagnostics(unittest.IsolatedAsyncioTestCase):
         coordinator = MagicMock(
             last_update_success=False, update_interval="0:00:30", data=None
         )
-        coordinator.async_read_raw_registers = AsyncMock(return_value={})
+        coordinator.async_read_raw_registers = AsyncMock(return_value=({}, {}))
         coordinator.device.field_names.return_value = []
         hass = MagicMock()
         entry.runtime_data = coordinator
@@ -103,7 +101,7 @@ class TestActiveCodes(unittest.IsolatedAsyncioTestCase):
                 "b_soc": 71,
             },
         )
-        coordinator.async_read_raw_registers = AsyncMock(return_value={})
+        coordinator.async_read_raw_registers = AsyncMock(return_value=({}, {}))
         coordinator.device.field_names.return_value = []
         entry = _entry()
         entry.runtime_data = coordinator
@@ -149,21 +147,24 @@ class TestRawRegisters(unittest.IsolatedAsyncioTestCase):
             "b_serial": _field(51201, 4),
         }.__getitem__
         coordinator.async_read_raw_registers = AsyncMock(
-            return_value={
-                "device": {
-                    "holding": {
-                        50001: 1,
-                        50205: 7,
-                        50206: 0x1234,
-                        50207: 0x5678,
-                        50208: 0,
-                        50209: 0,
-                        50210: 500,
-                        51201: 9,
-                    }
+            return_value=(
+                {
+                    "device": {
+                        "holding": {
+                            50001: 1,
+                            50205: 7,
+                            50206: 0x1234,
+                            50207: 0x5678,
+                            50208: 0,
+                            50209: 0,
+                            50210: 500,
+                            51201: 9,
+                        }
+                    },
+                    "aggregate_pack_summary": {"holding": {51001: 4}},
                 },
-                "aggregate_pack_summary": {"holding": {51001: 4}},
-            }
+                {},
+            )
         )
 
         diagnostics = await async_get_config_entry_diagnostics(MagicMock(), self._entry(coordinator))
@@ -184,27 +185,38 @@ class TestRawRegisters(unittest.IsolatedAsyncioTestCase):
         coordinator.device.field_names.return_value = ["d_iot_serial"]
         coordinator.device.get_field.return_value = object()
         coordinator.async_read_raw_registers = AsyncMock(
-            return_value={"device": {"holding": {53001: 42}}}
+            return_value=({"device": {"holding": {53001: 42}}}, {})
         )
 
         diagnostics = await async_get_config_entry_diagnostics(MagicMock(), self._entry(coordinator))
 
         self.assertEqual(diagnostics["raw_registers"]["device"]["holding"][53001], 42)
 
-    async def test_a_failed_raw_read_does_not_fail_the_download(self):
-        # The decoded snapshot is still worth having, and the error itself
-        # is part of what a dump is for.
+    async def test_the_block_report_comes_with_the_words(self):
+        # A refused block costs only its own words: the report says which
+        # block it was and what the device answered.
         coordinator = MagicMock(
             last_update_success=True, update_interval="0:00:30", data={"b_soc": 71}
         )
         coordinator.device.field_names.return_value = []
+        report = {
+            "device": [
+                {"address": 50001, "count": 1, "result": "ok", "attempts": 1, "errors": []},
+                {
+                    "address": 57009,
+                    "count": 2,
+                    "result": "refused",
+                    "attempts": 3,
+                    "errors": ["ServerDeviceFailureError: code 4"] * 3,
+                },
+            ]
+        }
         coordinator.async_read_raw_registers = AsyncMock(
-            side_effect=ModbusTimeoutError("no reply")
+            return_value=({"device": {"holding": {50001: 1}}}, report)
         )
 
         diagnostics = await async_get_config_entry_diagnostics(MagicMock(), self._entry(coordinator))
 
         self.assertEqual(diagnostics["coordinator"]["data"], {"b_soc": 71})
-        self.assertEqual(
-            diagnostics["raw_registers"], {"error": "ModbusTimeoutError: no reply"}
-        )
+        self.assertEqual(diagnostics["raw_registers"], {"device": {"holding": {50001: 1}}})
+        self.assertEqual(diagnostics["raw_register_blocks"], report)
