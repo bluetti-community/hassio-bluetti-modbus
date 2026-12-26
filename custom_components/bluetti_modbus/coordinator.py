@@ -14,7 +14,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from modbus_connection import ModbusTcpParams, ModbusUnit
-from modbus_connection.exceptions import ModbusError
+from modbus_connection.exceptions import (
+    AcknowledgeError,
+    ModbusError,
+    ModbusExceptionError,
+    ServerDeviceBusyError,
+    ServerDeviceFailureError,
+)
 
 from .const import DOMAIN, INDIVIDUAL_BC260_PACKS_CONFIRMED, PACK_WINDOW_DEV_TYPES
 from .network import NetworkStatusCoordinator
@@ -92,6 +98,55 @@ SETTINGS_FIRST_ADDRESS = 57001
 # a moment later. The library's bluetti-modwrite waits this long before its
 # own read-back for the same reason.
 SETTINGS_WRITE_SETTLE = timedelta(seconds=2)
+
+# A diagnostics dump tries a block the device refuses with exception 4, 5 or
+# 6 this many times, RAW_READ_RETRY_DELAY seconds apart: a Balco 500 refused
+# 57009-57010 with exception 4 now and then and answered the next request.
+RAW_READ_ATTEMPTS = 3
+RAW_READ_RETRY_DELAY = 1.0
+_RAW_READ_RETRYABLE = (ServerDeviceFailureError, AcknowledgeError, ServerDeviceBusyError)
+
+# {component: {address space: {address: word}}} and, per component, one
+# record per block - see PollingCoordinator.async_read_raw_registers().
+type RawRegisters = dict[str, dict[str, dict[int, int | bool]]]
+type RawBlockReport = dict[str, list[dict[str, Any]]]
+
+
+def _raw_block_record(
+    address: int, count: int, result: str, attempts: int, errors: list[str]
+) -> dict[str, Any]:
+    """One block's line in a diagnostics dump's block report."""
+    return {
+        "address": address,
+        "count": count,
+        "result": result,
+        "attempts": attempts,
+        "errors": errors,
+    }
+
+
+async def _read_raw_block(
+    unit: ModbusUnit, address: int, count: int
+) -> tuple[list[int | bool] | None, dict[str, Any], bool]:
+    """One block for a diagnostics dump: its words (None if it was refused),
+    its record, and whether the link was lost on it."""
+    errors: list[str] = []
+    for attempt in range(1, RAW_READ_ATTEMPTS + 1):
+        try:
+            words = await unit.read_holding_registers(address, count)
+        except _RAW_READ_RETRYABLE as err:
+            errors.append(f"{type(err).__name__}: {err}")
+            if attempt < RAW_READ_ATTEMPTS:
+                await asyncio.sleep(RAW_READ_RETRY_DELAY)
+            continue
+        except ModbusExceptionError as err:
+            errors.append(f"{type(err).__name__}: {err}")
+            return None, _raw_block_record(address, count, "refused", attempt, errors), False
+        except (ModbusError, TimeoutError) as err:
+            errors.append(f"{type(err).__name__}: {err}")
+            return None, _raw_block_record(address, count, "no reply", attempt, errors), True
+        return list(words), _raw_block_record(address, count, "ok", attempt, errors), False
+    return None, _raw_block_record(address, count, "refused", RAW_READ_ATTEMPTS, errors), False
 
 
 class PollingCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -233,31 +288,53 @@ class PollingCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._schema = schema
         self._settings = settings
 
-    async def async_read_raw_registers(self) -> dict[str, dict[str, dict[int, int | bool]]]:
-        """Read every declared register block again and return it undecoded.
+    async def async_read_raw_registers(self) -> tuple[RawRegisters, RawBlockReport]:
+        """Read every block a poll reads again, one by one, undecoded.
 
         For a diagnostics dump only - one extra Modbus read of the same
         blocks the poll reads, on the same connection, serialized against
-        the poll via self._io_lock like a write is. Each entry is what
-        modbus_connection's own Component.async_read_raw() returns,
-        {address space: {address: word}}, i.e. what the device put on the
-        wire before any decode - the one thing that settles "decode bug or
-        device bug" (width, sign, word order) when a decoded value looks
-        wrong, which the decoded snapshot in coordinator.data can't.
+        the poll via self._io_lock like a write is. The words are what the
+        device put on the wire before any decode, {address space: {address:
+        word}} as modbus_connection's mock loads them - the one thing that
+        settles "decode bug or device bug" (width, sign, word order) when a
+        decoded value looks wrong, which the decoded snapshot in
+        coordinator.data can't.
+
+        Each block is its own request (the library's poll_blocks()), so a
+        refused block costs only its own words: one refused with exception
+        4, 5 or 6 is tried again (RAW_READ_ATTEMPTS), another code moves on
+        to the next block, and a lost link (no reply, a dropped connection)
+        ends the dump, the blocks after it marked "not read". The report
+        says, per block, how it went.
 
         "device" is the main device at its own unit id; "aggregate_pack_summary"
         is the Balco260-only Pack Summary block at unit 250 (see
         aggregate_pack_summary()'s docstring), present once the poll has
-        built that component. Raises the same ModbusError subclasses as a
-        poll - the caller decides how to present a failed read.
+        built that component.
         """
+        components: list[tuple[str, BluettiProfile]] = [("device", self.device)]
+        if self._aggregate_summary is not None:
+            components.append(("aggregate_pack_summary", self._aggregate_summary))
+        raw: RawRegisters = {}
+        report: RawBlockReport = {}
+        link_lost = False
         async with self._io_lock:
-            raw = {"device": await self.device.async_read_raw(notify=False)}
-            if self._aggregate_summary is not None:
-                raw["aggregate_pack_summary"] = await self._aggregate_summary.async_read_raw(
-                    notify=False
-                )
-        return raw
+            for name, component in components:
+                words: dict[int, int | bool] = {}
+                records: list[dict[str, Any]] = []
+                for address, count in component.poll_blocks():
+                    if link_lost:
+                        records.append(_raw_block_record(address, count, "not read", 0, []))
+                        continue
+                    got, record, link_lost = await _read_raw_block(
+                        component.modbus_unit, address, count
+                    )
+                    records.append(record)
+                    if got is not None:
+                        words.update(zip(range(address, address + count), got, strict=True))
+                raw[name] = {"holding": words}
+                report[name] = records
+        return raw, report
 
     async def async_read_registers(self, address: int, count: int) -> list[int]:
         """Read raw holding registers, serialized against the poll.

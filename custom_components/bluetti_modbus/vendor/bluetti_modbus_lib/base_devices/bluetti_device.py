@@ -218,6 +218,17 @@ class BluettiDevice(Component):
                 runs.append((low, high))
         return tuple(runs)
 
+    def poll_blocks(self) -> tuple[tuple[int, int], ...]:
+        """The (address, count) holding register blocks an update reads, in order.
+
+        The requests async_update() sends, one per block, so that a caller
+        can send them one at a time - for a raw dump that keeps the blocks
+        that answer when another one does not. Each block lies inside
+        readable_ranges() and is at most max_span long. Profiles read
+        holding registers only.
+        """
+        return tuple(self._build_plan().blocks.get("holding", ()))
+
     async def read_registers(self, address: int, count: int) -> list[int]:
         """Read raw holding registers inside one of readable_ranges.
 

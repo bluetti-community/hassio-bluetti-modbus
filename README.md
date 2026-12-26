@@ -330,7 +330,7 @@ Go to **Settings → Devices & services → BLUETTI Modbus**, select **⋮ → E
 
 ### Diagnostics
 
-Open the device, then select **⋮ → Download diagnostics**. The file holds every field the device last reported and the raw register words behind them, with the address and serial numbers redacted. Attach it to a bug report: it answers almost every question about a missing or wrong value.
+Open the device, then select **⋮ → Download diagnostics**. The file holds every field the device last reported and the raw register words behind them, read block by block: a block the device refuses costs only its own words, and the file says which block it was. The address and serial numbers are redacted. Attach it to a bug report: it answers almost every question about a missing or wrong value.
 
 ## Contributing
 
