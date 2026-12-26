@@ -222,7 +222,7 @@ def _follow_address(hass: HomeAssistant, entry: ConfigEntry, address: str) -> No
             registry.async_update_child_device(child.id, new_identifiers=identifiers)
 
 
-_CURRENT_VERSION = 34
+_CURRENT_VERSION = 35
 
 # The entry format of Home Assistant's built-in bluetti_modbus integration,
 # which shares this domain and only reads the Balco 260.
@@ -264,6 +264,28 @@ _BALCO260_DROPPED_FIELD_SUFFIXES = (
     "_ac_o_e_local",
     "_pv_i_e_local",
     "_pv_ac_e_local",
+)
+
+# The fields bluetti-registers 0.0.85 left out of the Balco 500 profile
+# (bluetti-modbus 0.82.0), after a real unit read 0 or another register's
+# value there (bluetti-registers#68): matched as unique_id suffixes by the
+# 34 -> 35 migration step. The first five were never shown on a Balco 500.
+_BALCO500_DROPPED_FIELD_SUFFIXES = (
+    "_d_num_battery_packs",
+    "_b_soc_total",
+    "_b_soh_total",
+    "_b_time_to_full_total",
+    "_b_time_to_empty_total",
+    "_b_status",
+    "_b_time_to_full",
+    "_b_time_to_empty",
+    "_g_1_i_c",
+    "_ac_1_o_c",
+    "_g_i_p_local",
+    "_ac_o_p_local",
+    "_g_i_e_local",
+    "_ac_o_e_local",
+    "_d_self_consumption",
 )
 
 
@@ -526,6 +548,10 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     28 -> 29: remove the child devices of the PV inputs gone from a profile
     (_V28_RETIRED_PV_INPUTS). The 27 -> 28 step meant to, but looked them up
     among the main devices only.
+
+    34 -> 35: the fields gone from the Balco 500 profile
+    (_BALCO500_DROPPED_FIELD_SUFFIXES) have no entity any more: remove their
+    entries, Balco 500 entries only.
     """
     version = entry.version
     if version >= _CURRENT_VERSION:
@@ -954,6 +980,13 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 ):
                     registry.async_remove(entity_entry.entity_id)
         version = 34
+
+    if version == 34:
+        if config is not None and config.dev_type == "balco500":
+            for entity_entry in er.async_entries_for_config_entry(registry, entry.entry_id):
+                if entity_entry.unique_id.endswith(_BALCO500_DROPPED_FIELD_SUFFIXES):
+                    registry.async_remove(entity_entry.entity_id)
+        version = 35
 
     updates: dict[str, Any] = {"version": version}
     if new_title is not None:

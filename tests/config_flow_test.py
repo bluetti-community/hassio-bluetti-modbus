@@ -1362,7 +1362,7 @@ class TestDiscoveredUnitAlreadyConfigured(unittest.IsolatedAsyncioTestCase):
             subentries_data=None,
             title="Balco 260",
             unique_id="1234567890123",
-            version=34,
+            version=35,
         )
         self.hass.config_entries._entries[entry.entry_id] = entry
         return entry

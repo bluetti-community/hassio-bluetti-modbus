@@ -12,9 +12,9 @@ class Balco500(BluettiDevice):
         (50001, 50031),
         (50200, 50249),
         (50250, 50271),
-        (51001, 51008),
+        (51002, 51003),
         (51200, 51224),
-        (51234, 51249),
+        (51234, 51247),
         (53001, 53012),
         (57001, 57001),
         (57009, 57010),
@@ -125,18 +125,6 @@ class Balco500(BluettiDevice):
         unit="Hz",
         scale=0.1,
     )
-    g_i_p_local = field(
-        t=FieldType.INT32,
-        address=50215,
-        unit="W",
-        count=2,
-    )
-    ac_o_p_local = field(
-        t=FieldType.UINT32,
-        address=50217,
-        unit="W",
-        count=2,
-    )
     pv_i_p_local = field(
         t=FieldType.UINT32,
         address=50219,
@@ -149,23 +137,9 @@ class Balco500(BluettiDevice):
         unit="W",
         count=2,
     )
-    g_i_e_local = field(
-        t=FieldType.UINT32,
-        address=50223,
-        unit="kWh",
-        scale=0.1,
-        count=2,
-    )
     g_o_e_local = field(
         t=FieldType.UINT32,
         address=50225,
-        unit="kWh",
-        scale=0.1,
-        count=2,
-    )
-    ac_o_e_local = field(
-        t=FieldType.UINT32,
-        address=50227,
         unit="kWh",
         scale=0.1,
         count=2,
@@ -184,11 +158,6 @@ class Balco500(BluettiDevice):
         scale=0.1,
         count=2,
     )
-    d_self_consumption = field(
-        t=FieldType.UINT16,
-        address=50233,
-        unit="%",
-    )
     d_phase_count = field(
         t=FieldType.UINT16,
         address=50234,
@@ -202,12 +171,6 @@ class Balco500(BluettiDevice):
         t=FieldType.UINT16,
         address=50236,
         unit="V",
-        scale=0.1,
-    )
-    g_1_i_c = field(
-        t=FieldType.INT16,
-        address=50237,
-        unit="A",
         scale=0.1,
     )
     g_2_i_p = field(
@@ -257,12 +220,6 @@ class Balco500(BluettiDevice):
         t=FieldType.UINT16,
         address=50246,
         unit="V",
-        scale=0.1,
-    )
-    ac_1_o_c = field(
-        t=FieldType.UINT16,
-        address=50247,
-        unit="A",
         scale=0.1,
     )
     ac_2_o_p = field(
@@ -395,10 +352,6 @@ class Balco500(BluettiDevice):
         unit="A",
         scale=0.1,
     )
-    d_num_battery_packs = field(
-        t=FieldType.UINT16,
-        address=51001,
-    )
     b_v_total = field(
         t=FieldType.UINT16,
         address=51002,
@@ -410,31 +363,6 @@ class Balco500(BluettiDevice):
         address=51003,
         unit="A",
         scale=0.1,
-    )
-    b_soc_total = field(
-        t=FieldType.UINT16,
-        address=51004,
-        unit="%",
-    )
-    b_soh_total = field(
-        t=FieldType.UINT16,
-        address=51005,
-        unit="%",
-    )
-    b_status = field(
-        t=FieldType.ENUM,
-        address=51006,
-        enum_type=PackChargingStatus,
-    )
-    b_time_to_full_total = field(
-        t=FieldType.UINT16,
-        address=51007,
-        unit="min",
-    )
-    b_time_to_empty_total = field(
-        t=FieldType.UINT16,
-        address=51008,
-        unit="min",
     )
     b_type = field(
         t=FieldType.STRING,
@@ -526,16 +454,6 @@ class Balco500(BluettiDevice):
         t=FieldType.UINT32,
         address=51246,
         count=2,
-    )
-    b_time_to_full = field(
-        t=FieldType.UINT16,
-        address=51248,
-        unit="min",
-    )
-    b_time_to_empty = field(
-        t=FieldType.UINT16,
-        address=51249,
-        unit="min",
     )
     d_iot_model = field(
         t=FieldType.STRING,

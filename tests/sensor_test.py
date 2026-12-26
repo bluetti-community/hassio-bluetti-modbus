@@ -908,21 +908,13 @@ class TestAsyncSetupEntry(unittest.IsolatedAsyncioTestCase):
     @patch("custom_components.bluetti_modbus.sensor.get_device")
     @patch("custom_components.bluetti_modbus.sensor.dev_info")
     @patch("custom_components.bluetti_modbus.sensor.FullDeviceConfig")
-    async def test_balco500_hides_its_empty_totals_and_shows_its_pack_temperature(
+    async def test_balco500_shows_its_pack_temperature(
         self, config_cls, dev_info_fn, get_device_fn, battery_device_info_fn
     ):
-        # const.py's BALCO500_FIELDS_NOT_SHOWN: those totals read 0 on a real
-        # Balco 500. A Balco 260 keeps them. The Balco 500's pack temperature
-        # is a real reading, enabled; the Balco 260's starts disabled.
+        # The Balco 500's pack temperature is a real reading, enabled; the
+        # Balco 260's starts disabled.
         dev_info_fn.return_value = _device_info()
         battery_device_info_fn.return_value = {"name": "Test Device Battery"}
-        hidden = [
-            "d_num_battery_packs",
-            "b_soc_total",
-            "b_soh_total",
-            "b_time_to_empty_total",
-            "b_time_to_full_total",
-        ]
 
         def _field(name):
             f = MagicMock(address=50001, unit=None, writable=False)
@@ -930,13 +922,13 @@ class TestAsyncSetupEntry(unittest.IsolatedAsyncioTestCase):
             return f
 
         bluetti_device = MagicMock()
-        bluetti_device.get_sensors.return_value = [*hidden, "d_num_inverters", "b_t_avg"]
+        bluetti_device.get_sensors.return_value = ["d_num_inverters", "b_t_avg"]
         bluetti_device.get_field.side_effect = _field
         get_device_fn.return_value = bluetti_device
 
         from custom_components.bluetti_modbus.coordinator import PollingCoordinator
 
-        for dev_type, shown in (("balco500", False), ("balco260", True)):
+        for dev_type, disabled in (("balco500", False), ("balco260", True)):
             config_cls.from_dict.return_value = MagicMock(dev_type=dev_type, address="10.2.1.60")
             coordinator = MagicMock(spec=PollingCoordinator, config_entry=MagicMock(), data={})
             coordinator.data = {}
@@ -946,11 +938,9 @@ class TestAsyncSetupEntry(unittest.IsolatedAsyncioTestCase):
             await async_setup_entry(hass, MagicMock(entry_id="entry1", runtime_data=coordinator), added.extend)
 
             by_key = {s._response_key: s for s in added}
-            for name in hidden:
-                self.assertEqual(name in by_key, shown, (dev_type, name))
             self.assertIn("d_num_inverters", by_key, dev_type)
             self.assertEqual(
-                by_key["b_t_avg"]._attr_entity_registry_enabled_default, not shown, dev_type
+                by_key["b_t_avg"]._attr_entity_registry_enabled_default, not disabled, dev_type
             )
 
     @patch("custom_components.bluetti_modbus.sensor.get_device")

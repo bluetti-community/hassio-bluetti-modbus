@@ -41,7 +41,6 @@ from . import device_info as dev_info
 from .const import (
     AC240_FIELDS_NOT_SHOWN,
     AC500_FIELDS_NOT_SHOWN,
-    BALCO500_FIELDS_NOT_SHOWN,
     BATTERY_FIELDS_NOT_SHOWN,
     BUILT_IN_BATTERY_DEV_TYPES,
     CONF_SLOTS_BEYOND_COUNT_PENDING,
@@ -325,8 +324,6 @@ async def async_setup_entry(
         if config.dev_type == "fp" and f in FP_FIELDS_NOT_SHOWN:
             continue
         if config.dev_type == "ac240" and f in AC240_FIELDS_NOT_SHOWN:
-            continue
-        if config.dev_type == "balco500" and f in BALCO500_FIELDS_NOT_SHOWN:
             continue
         if config.dev_type == "pa030" and f in PA030_FIELDS_NOT_SHOWN:
             continue

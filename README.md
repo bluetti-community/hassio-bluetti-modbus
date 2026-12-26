@@ -85,6 +85,7 @@ Have another BLUETTI model? Register data is welcome in [bluetti-registers](http
 
 - **System ON/OFF** is the app's switch of the same name: off stops the whole system, not only the AC output.
 - **Working Mode** offers Custom, Self-Consumption and Backup, as the BLUETTI app does.
+- There is no grid or AC output current, battery status, remaining time or total SoC: the unit does not report them over Modbus TCP.
 
 **FridgePower**
 
