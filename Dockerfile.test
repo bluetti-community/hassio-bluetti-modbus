@@ -1,7 +1,8 @@
 FROM python:3
 
 COPY requirements.txt requirements_test.txt ./
-RUN pip install -r requirements.txt -r requirements_test.txt
+COPY scripts/install_test_requirements.sh ./scripts/
+RUN sh scripts/install_test_requirements.sh
 
 COPY tests ./tests
 COPY custom_components/bluetti_modbus ./custom_components/bluetti_modbus
